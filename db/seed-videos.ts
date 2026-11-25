@@ -4,7 +4,7 @@ import fs from "fs/promises";
 import { existsSync } from "fs";
 import os from "os";
 import path from "path";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID as uuidv4 } from "crypto";
 import { PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import sharp from "sharp";

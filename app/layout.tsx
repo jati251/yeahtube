@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Manrope, Geist_Mono } from "next/font/google";
+import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
@@ -12,13 +13,13 @@ import { SITE_URL } from "@/constants";
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const siteUrl = SITE_URL;
@@ -149,7 +150,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${dmSans.variable} ${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${dmSans.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -160,10 +161,14 @@ export default function RootLayout({
         <QueryProvider>
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
             <PwaProvider>
-              <MotionProvider><ToastProvider>
-                {children}
-                <TopProgressBar />
-              </ToastProvider></MotionProvider>
+              <MotionProvider>
+                <ToastProvider>
+                  {children}
+                  <Suspense fallback={null}>
+                    <TopProgressBar />
+                  </Suspense>
+                </ToastProvider>
+              </MotionProvider>
             </PwaProvider>
           </ThemeProvider>
         </QueryProvider>

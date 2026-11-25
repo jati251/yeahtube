@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { UserNavProps } from "@/types";
 import { useLogoutMutation } from "@/services/queries";
 import { useAppStore } from "@/stores/appStore";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
   const router = useRouter();
@@ -60,34 +60,32 @@ export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
       <ThemeToggle />
 
       {/* Upload button */}
-      <motion.div whileTap={{ scale: 0.92 }}>
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={onOpenUpload}
-          className="flex items-center gap-1.5 px-2.5 sm:px-3"
-          aria-label="Upload"
-        >
-          <Upload className="h-4 w-4" />
-          <span className="hidden sm:inline">Upload</span>
-        </Button>
-      </motion.div>
+      <Button
+        variant="primary"
+        size="sm"
+        onClick={onOpenUpload}
+        className="flex items-center gap-1.5 px-2.5 sm:px-3 active:scale-95 transition-transform"
+        aria-label="Upload"
+      >
+        <Upload className="h-4 w-4" />
+        <span className="hidden sm:inline">Upload</span>
+      </Button>
 
       {/* User menu */}
       <div className="relative">
-        <motion.button
+        <button
+          type="button"
           ref={menuTrigger}
           aria-label="Account menu"
           aria-expanded={userMenuOpen}
-          whileTap={{ scale: 0.92 }}
-          onClick={() => setUserMenuOpen(!userMenuOpen)}
-          className="flex min-h-11 items-center gap-2 rounded-md p-2 text-sm font-medium text-foreground hover:bg-surface transition-colors"
+          onClick={() => setUserMenuOpen((prev) => !prev)}
+          className="flex min-h-10 items-center gap-2 rounded-md p-2 text-sm font-medium text-foreground hover:bg-surface active:scale-95 transition-all"
         >
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-line text-xs font-semibold text-foreground">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-xs font-semibold text-accent">
             {username.charAt(0).toUpperCase()}
           </div>
           <span className="hidden md:inline font-semibold">{username}</span>
-        </motion.button>
+        </button>
 
         <AnimatePresence>
           {userMenuOpen && (
@@ -96,19 +94,19 @@ export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
                 className="fixed inset-0 z-10"
                 onClick={() => setUserMenuOpen(false)}
               />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: -6 }}
+              <m.div
+                initial={{ opacity: 0, scale: 0.96, y: -4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: -6 }}
-                transition={{ type: "spring", damping: 25, stiffness: 350 }}
-                className="absolute right-0 z-20 mt-1.5 w-56 rounded-lg border border-line bg-surface p-1.5 shadow-lg"
+                exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                transition={{ duration: 0.14 }}
+                className="absolute right-0 z-20 mt-1.5 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-xl"
               >
                 {/* Header */}
-                <div className="px-3 py-2 border-b border-zinc-100 dark:border-zinc-800/80 mb-1">
-                  <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-medium leading-none mb-1">
+                <div className="mb-1 border-b border-line px-3 py-2">
+                  <p className="mb-1 text-[11px] font-medium leading-none text-muted">
                     Signed in as
                   </p>
-                  <p className="text-xs font-bold text-zinc-900 dark:text-zinc-50 truncate">
+                  <p className="truncate text-xs font-semibold text-foreground">
                     {username}
                   </p>
                 </div>
@@ -117,24 +115,24 @@ export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
                 <div className="space-y-0.5">
                   <Link
                     href={`/user/${username}`}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60 transition-colors"
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-background transition-colors"
                     onClick={() => setUserMenuOpen(false)}
                   >
-                    <Video className="h-4 w-4 text-blue-500 shrink-0" />
+                    <Video className="h-4 w-4 text-accent shrink-0" />
                     <span>Your Channel</span>
                   </Link>
                   <Link
                     href="/settings"
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60 transition-colors"
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-background transition-colors"
                     onClick={() => setUserMenuOpen(false)}
                   >
-                    <Settings className="h-4 w-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                    <Settings className="h-4 w-4 text-muted shrink-0" />
                     <span>Settings</span>
                   </Link>
                   {isAdmin && (
                     <Link
                       href="/admin"
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60 transition-colors"
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-background transition-colors"
                       onClick={() => setUserMenuOpen(false)}
                     >
                       <Shield className="h-4 w-4 text-amber-500 shrink-0" />
@@ -143,7 +141,7 @@ export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
                   )}
                 </div>
 
-                <div className="my-1 border-t border-zinc-100 dark:border-zinc-800/80" />
+                <div className="my-1 border-t border-line" />
 
                 {/* Preferences */}
                 <div className="space-y-0.5">
@@ -156,7 +154,7 @@ export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
                       // Sync to cookie so server can read preference on SSR (like theme)
                       document.cookie = `show-public-posts=${next}; path=/; max-age=31536000; SameSite=Lax`;
                     }}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60 cursor-pointer transition-colors"
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-foreground hover:bg-background transition-colors"
                   >
                     <span className="flex items-center gap-2.5">
                       {showPublicPosts ? (
@@ -168,9 +166,7 @@ export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
                     </span>
                     <div
                       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 ${
-                        showPublicPosts
-                          ? "bg-emerald-500"
-                          : "bg-zinc-300 dark:bg-zinc-700"
+                        showPublicPosts ? "bg-emerald-500" : "bg-line"
                       }`}
                     >
                       <span
@@ -182,22 +178,23 @@ export function UserNav({ username, isAdmin, onOpenUpload }: UserNavProps) {
                   </button>
                 </div>
 
-                <div className="my-1 border-t border-zinc-100 dark:border-zinc-800/80" />
+                <div className="my-1 border-t border-line" />
 
                 {/* Logout */}
                 <div>
                   <button
+                    type="button"
                     onClick={() => {
                       setUserMenuOpen(false);
                       handleLogout();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 cursor-pointer transition-colors"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 transition-colors"
                   >
                     <LogOut className="h-4 w-4 shrink-0" />
                     <span>Logout</span>
                   </button>
                 </div>
-              </motion.div>
+              </m.div>
             </>
           )}
         </AnimatePresence>

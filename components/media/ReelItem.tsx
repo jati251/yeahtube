@@ -9,7 +9,7 @@ import { LikeDislike } from "@/components/interactions/LikeDislike";
 import { Comments } from "@/components/interactions/Comments";
 import { SaveToPlaylist } from "@/components/interactions/SaveToPlaylist";
 import { clsx } from "clsx";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { attachHlsOrNative } from "@/lib/hls-helper";
 import { useReelItem } from "@/hooks/player/useReelItem";
 import { useLikeMutation, trackPostView } from "@/services/queries";
@@ -177,7 +177,7 @@ export const ReelItem = React.memo(function ReelItem({
       {/* 2X Fast Forward Top Badge */}
       <AnimatePresence>
         {isFastForwarding && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.7, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.7, y: -10 }}
@@ -188,7 +188,7 @@ export const ReelItem = React.memo(function ReelItem({
             <span className="text-xs font-bold tracking-wide text-white uppercase">
               2X Speed ⏩
             </span>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -218,14 +218,14 @@ export const ReelItem = React.memo(function ReelItem({
           {/* Center Play/Pause Overlay Indicator */}
           <AnimatePresence>
             {isPaused && !skipInfo && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
                 className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none"
               >
-                <motion.div
+                <m.div
                   initial={{ scale: 0.5 }}
                   animate={{ scale: 1 }}
                   exit={{ scale: 0.5 }}
@@ -233,15 +233,15 @@ export const ReelItem = React.memo(function ReelItem({
                   className="bg-black/60 p-5 rounded-full text-white backdrop-blur-md shadow-2xl border border-white/10"
                 >
                   <Play className="h-10 w-10 fill-white translate-x-0.5" />
-                </motion.div>
-              </motion.div>
+                </m.div>
+              </m.div>
             )}
           </AnimatePresence>
 
           {/* Skip Forward/Backward Overlay */}
           <AnimatePresence>
             {skipInfo && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -250,7 +250,7 @@ export const ReelItem = React.memo(function ReelItem({
                   skipInfo.side === "left" ? "justify-start pl-12" : "justify-end pr-12"
                 } pointer-events-none`}
               >
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, scale: 0.6 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.6 }}
@@ -263,8 +263,8 @@ export const ReelItem = React.memo(function ReelItem({
                     <FastForward className="h-8 w-8 text-white mb-1" fill="currentColor" />
                   )}
                   <span className="text-white font-bold tracking-wider">{skipInfo.amount}s</span>
-                </motion.div>
-              </motion.div>
+                </m.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -304,7 +304,7 @@ export const ReelItem = React.memo(function ReelItem({
       >
         <LikeDislike postId={post.id} variant="vertical" />
 
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.85 }}
           onClick={() => {
             onUserActivity();
@@ -316,9 +316,9 @@ export const ReelItem = React.memo(function ReelItem({
             <MessageCircle className="h-6 w-6" />
           </div>
           <span className="text-xs text-white font-medium drop-shadow">Comments</span>
-        </motion.button>
+        </m.button>
 
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.85 }}
           onClick={handleOpenSaveModal}
           className="flex flex-col items-center gap-1 group drop-shadow-lg cursor-pointer"
@@ -327,9 +327,9 @@ export const ReelItem = React.memo(function ReelItem({
             <BookmarkPlus className="h-6 w-6" />
           </div>
           <span className="text-xs text-white font-medium drop-shadow">Save</span>
-        </motion.button>
+        </m.button>
 
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.85 }}
           onClick={() => {
             onUserActivity();
@@ -350,7 +350,7 @@ export const ReelItem = React.memo(function ReelItem({
             <Share2 className="h-6 w-6" />
           </div>
           <span className="text-xs text-white font-medium drop-shadow">Share</span>
-        </motion.button>
+        </m.button>
       </div>
 
       {/* Video Info Bottom Overlay */}
@@ -403,7 +403,7 @@ export const ReelItem = React.memo(function ReelItem({
       {/* Comments Drawer / Modal */}
       <AnimatePresence>
         {showComments && (
-          <motion.div
+          <m.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -412,18 +412,18 @@ export const ReelItem = React.memo(function ReelItem({
           >
             <div className="flex justify-between items-center pb-3 border-b border-zinc-800">
               <h3 className="text-white font-semibold text-sm">Comments</h3>
-              <motion.button
+              <m.button
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setShowComments(false)}
                 className="text-zinc-400 hover:text-white text-xs px-2.5 py-1 bg-zinc-800 rounded-lg cursor-pointer transition-colors"
               >
                 Close
-              </motion.button>
+              </m.button>
             </div>
             <div className="flex-1 overflow-y-auto py-2">
               <Comments postId={post.id} />
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 

@@ -12,14 +12,15 @@ export function useRequireAuth() {
   const pathname = usePathname();
   const { data: session, isLoading } = useSessionQuery();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const requireAuth = <T extends (...args: any[]) => any>(callback: T) => {
-    return (...args: Parameters<T>): ReturnType<T> | void => {
-      if (isLoading) return; // Prevent action while checking auth status
+  const requireAuth = <Args extends unknown[], R>(
+    callback: (...args: Args) => R,
+  ) => {
+    return (...args: Args): R | undefined => {
+      if (isLoading) return undefined; // Prevent action while checking auth status
       if (!session?.authenticated) {
         // Redirect to login page, appending the current path so they come back after auth
         router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
-        return;
+        return undefined;
       }
       return callback(...args);
     };

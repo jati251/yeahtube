@@ -34,6 +34,7 @@ export interface MediaCardProps {
   onEdit?: (post: EditablePost) => void;
   deleting?: boolean;
   priority?: boolean;
+  deferRender?: boolean;
 }
 
 export interface MediaListItemProps {

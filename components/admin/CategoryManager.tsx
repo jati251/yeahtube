@@ -8,7 +8,7 @@ import { FolderPlus, Pencil, Trash2, X, Check } from "lucide-react";
 import { CategoryItem, CategoryManagerProps } from "@/types";
 import { useCreateCategoryMutation, useDeleteCategoryMutation } from "@/services/queries";
 import { api } from "@/lib/api-client";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 export type { CategoryItem, CategoryManagerProps };
 
@@ -88,7 +88,7 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
 
   return (
     <div className="space-y-8">
-      <motion.form
+      <m.form
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleAddCategory}
@@ -122,7 +122,7 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
             Add
           </Button>
         </div>
-      </motion.form>
+      </m.form>
 
       <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
         <table className="w-full text-left text-sm">
@@ -136,7 +136,7 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
             <AnimatePresence initial={false}>
               {categories.map((cat, idx) => (
-                <motion.tr
+                <m.tr
                   key={cat.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -183,25 +183,25 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex justify-end gap-2">
-                          <motion.button
+                          <m.button
                             whileTap={{ scale: 0.88 }}
                             onClick={() => startEdit(cat)}
                             className="rounded p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors"
                           >
                             <Pencil className="h-4 w-4" />
-                          </motion.button>
-                          <motion.button
+                          </m.button>
+                          <m.button
                             whileTap={{ scale: 0.88 }}
                             onClick={() => handleDeleteCategory(cat.id)}
                             className="rounded p-1.5 text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-zinc-800 dark:hover:text-red-400 cursor-pointer transition-colors"
                           >
                             <Trash2 className="h-4 w-4" />
-                          </motion.button>
+                          </m.button>
                         </div>
                       </td>
                     </>
                   )}
-                </motion.tr>
+                </m.tr>
               ))}
             </AnimatePresence>
             {categories.length === 0 && (

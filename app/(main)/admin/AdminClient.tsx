@@ -7,7 +7,7 @@ import { UserManager } from "@/components/admin/UserManager";
 import { SystemMetrics } from "@/components/admin/SystemMetrics";
 import { AdminClientProps } from "@/types/admin";
 import { useAppStore } from "@/stores/appStore";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 const TABS = [
   { id: "users", label: "Users" },
@@ -54,7 +54,7 @@ export function AdminClient({
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Header */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
@@ -66,13 +66,13 @@ export function AdminClient({
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Manage users, permissions, and categories
         </p>
-      </motion.div>
+      </m.div>
 
       {/* Tabs — scrollable on mobile, stays single row */}
       <div className="mb-6 border-b border-zinc-200 dark:border-zinc-800">
         <div className="flex gap-1 overflow-x-auto pb-0 scrollbar-none">
           {TABS.map((tab) => (
-            <motion.button
+            <m.button
               key={tab.id}
               whileTap={{ scale: 0.94 }}
               onClick={() => handleTabChange(tab.id)}
@@ -83,14 +83,14 @@ export function AdminClient({
               }`}
             >
               {tab.label}
-            </motion.button>
+            </m.button>
           ))}
         </div>
       </div>
 
       {/* Active Tab Content with AnimatePresence */}
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={activeTab}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -106,7 +106,7 @@ export function AdminClient({
           {activeTab === "system" && (
             <SystemMetrics initialStats={stats} isActive={activeTab === "system"} />
           )}
-        </motion.div>
+        </m.div>
       </AnimatePresence>
     </div>
   );

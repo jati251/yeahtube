@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Tag, X, ChevronDown, Check } from "lucide-react";
 import { SORT_OPTIONS } from "@/lib/constants";
 import { TagItem } from "@/types";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 interface FeedFilterBarProps {
   mediaType: string | null;
@@ -56,7 +56,7 @@ export function FeedFilterBar({ mediaType, category, categories, onCategoryChang
         <button ref={tagTrigger} type="button" aria-expanded={tagsOpen} aria-controls="feed-tag-filter" onClick={() => setTagsOpen(!tagsOpen)} className={`${selectClass} flex items-center gap-2 !pr-3 ${selectedTags.length ? "border-accent text-accent" : ""}`}>
           <Tag className="h-3.5 w-3.5" /> Tags {selectedTags.length > 0 && <span>({selectedTags.length})</span>}<ChevronDown className={`h-3 w-3 transition-transform ${tagsOpen ? "rotate-180" : ""}`} />
         </button>
-        <AnimatePresence>{tagsOpen && <motion.div id="feed-tag-filter" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} className="absolute left-0 top-full z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-surface p-3 shadow-lg">
+        <AnimatePresence>{tagsOpen && <m.div id="feed-tag-filter" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} className="absolute left-0 top-full z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-surface p-3 shadow-lg">
           <input autoFocus aria-label="Search tags" placeholder="Find a tag" value={tagSearch} onChange={(event) => setTagSearch(event.target.value)} className="mb-2 min-h-11 w-full rounded-md border border-line bg-background px-3 text-sm text-foreground placeholder:text-muted" />
           <div className="max-h-64 overflow-y-auto">
             {filteredTags.length ? filteredTags.map((tag) => <button key={tag.id} type="button" aria-pressed={selectedTags.includes(tag.slug)} onClick={() => onTagToggle(tag.slug)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm text-foreground hover:bg-background">
@@ -64,7 +64,7 @@ export function FeedFilterBar({ mediaType, category, categories, onCategoryChang
             </button>) : <p className="py-3 text-sm text-muted">No matching tags. Try another word.</p>}
           </div>
           <button type="button" onClick={() => { setTagsOpen(false); tagTrigger.current?.focus(); }} className="mt-2 min-h-11 w-full rounded-md bg-foreground text-sm text-background">Done</button>
-        </motion.div>}</AnimatePresence>
+        </m.div>}</AnimatePresence>
       </div>}
       <select aria-label="Sort media" value={sort} onChange={(event) => onSortChange(event.target.value)} className={selectClass}>
         {SORT_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}

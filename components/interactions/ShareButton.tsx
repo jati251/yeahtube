@@ -5,7 +5,7 @@ import { Share2, Check, Copy, Code, MessageCircle, Send } from "lucide-react";
 import { clsx } from "clsx";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 function XIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -136,7 +136,7 @@ export function ShareButton({
   return (
     <>
       {variant === "pill" && (
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.94 }}
           onClick={handleShareClick}
           className={clsx(
@@ -147,11 +147,11 @@ export function ShareButton({
         >
           <Share2 className="h-4 w-4 text-zinc-600 dark:text-zinc-300" />
           <span>Share</span>
-        </motion.button>
+        </m.button>
       )}
 
       {variant === "icon" && (
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.9 }}
           onClick={handleShareClick}
           className={clsx(
@@ -162,7 +162,7 @@ export function ShareButton({
           title="Share"
         >
           <Share2 className="h-4 w-4" />
-        </motion.button>
+        </m.button>
       )}
 
       {/* Desktop Share Modal */}

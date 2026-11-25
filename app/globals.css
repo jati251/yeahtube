@@ -36,7 +36,7 @@
   --color-on-accent: var(--on-accent);
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-zinc-50: #f8faff;
   --color-zinc-100: #edf2fa;
   --color-zinc-200: #d3dce9;
@@ -104,7 +104,12 @@ p { line-height: 1.6; }
 }
 
 @layer utilities {
-  .glass-header { background: var(--background); border-bottom: 1px solid var(--line); }
+  .glass-header {
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
   .glass-card { background: var(--surface); border: 1px solid var(--line); }
   .premium-shadow { box-shadow: 0 8px 24px rgb(0 0 0 / 12%); }
   .premium-hover { transition: border-color 180ms; }
@@ -112,6 +117,15 @@ p { line-height: 1.6; }
   .scrollbar-none, .hide-scrollbar { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar, .hide-scrollbar::-webkit-scrollbar { display: none; }
   body.is-player-fullscreen header, body.is-player-fullscreen nav { display: none !important; }
+  .feed-card-deferred {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 280px;
+  }
+  @supports not (content-visibility: auto) {
+    .feed-card-deferred {
+      contain: layout style paint;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

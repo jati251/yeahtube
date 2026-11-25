@@ -6,7 +6,7 @@ import { Search, X, Film, Image as ImageIcon, ListMusic } from "lucide-react";
 import { useAppStore } from "@/stores/appStore";
 import { SearchBarProps } from "@/types";
 import { useSearchSuggestionsQuery } from "@/services/queries";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 
 export function SearchBar({ isMobile = false }: SearchBarProps) {
@@ -165,15 +165,15 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
 
         <AnimatePresence>
           {showDropdown && searchResults.length > 0 && (
-            <motion.div
+            <m.div
               id={listboxId}
               role="listbox"
-              initial={{ opacity: 0, scale: 0.96, y: -4 }}
+              initial={{ opacity: 0, scale: 0.98, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: -4 }}
-              transition={{ type: "spring", damping: 25, stiffness: 350 }}
+              exit={{ opacity: 0, scale: 0.98, y: -4 }}
+              transition={{ duration: 0.14 }}
               onMouseDown={(e) => e.preventDefault()}
-              className="absolute top-full mt-2 w-full rounded-2xl border border-zinc-200/50 bg-white py-2 shadow-2xl dark:border-zinc-800/50 dark:bg-zinc-950 z-50 overflow-hidden"
+              className="absolute top-full mt-2 w-full rounded-xl border border-line bg-surface py-1.5 shadow-2xl z-50 overflow-hidden"
             >
               {searchResults.map((result, index) => {
                 const isPlaylist = result.type === "playlist";
@@ -196,31 +196,31 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
                     }}
                     onMouseEnter={() => setSelectedIndex(index)}
                     className={clsx(
-                      "flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm cursor-pointer transition-colors",
+                      "flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm transition-colors",
                       isSelected
-                        ? "bg-blue-50/90 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-medium"
-                        : "hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200"
+                        ? "bg-accent-soft text-accent font-medium"
+                        : "text-foreground hover:bg-background",
                     )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {isPlaylist ? (
-                        <ListMusic className="h-4 w-4 text-blue-500 shrink-0" />
+                        <ListMusic className="h-4 w-4 text-accent shrink-0" />
                       ) : result.mediaType === "image" ? (
                         <ImageIcon className="h-4 w-4 text-emerald-500 shrink-0" />
                       ) : (
-                        <Film className="h-4 w-4 text-blue-500 shrink-0" />
+                        <Film className="h-4 w-4 text-accent shrink-0" />
                       )}
                       <span className="truncate">{result.title}</span>
                     </div>
                     {isPlaylist && (
-                      <span className="shrink-0 rounded-full bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-200/50 dark:border-blue-800/50">
+                      <span className="shrink-0 rounded-md bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">
                         Playlist
                       </span>
                     )}
                   </button>
                 );
               })}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

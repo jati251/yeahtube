@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
 
   compress: true,
+  poweredByHeader: false,
+  reactStrictMode: true,
 
   // Allow uploads up to 500MB — matches MAX_VIDEO_SIZE in upload route
   // The proxy clones the request body and buffers it in memory; this limit
@@ -17,7 +19,6 @@ const nextConfig: NextConfig = {
       "lucide-react",
       "@tanstack/react-query",
       "framer-motion",
-      "@hookform/resolvers",
     ],
   },
 

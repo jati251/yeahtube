@@ -20,7 +20,7 @@ import { Upload } from "@aws-sdk/lib-storage";
 import https from "https";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID as uuidv4 } from "crypto";
 import path from "path";
 import os from "os";
 import fs from "fs/promises";

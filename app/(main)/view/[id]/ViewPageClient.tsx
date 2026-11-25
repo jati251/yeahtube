@@ -14,7 +14,7 @@ import { ViewPageClientProps } from "@/types";
 import { formatDate, formatViews, getTimeAgo } from "@/utils";
 import { trackPostView } from "@/services/queries";
 import { clsx } from "clsx";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 const EditPostModal = dynamic(
   () => import("@/components/media/EditPostModal").then((m) => m.EditPostModal),
@@ -109,14 +109,14 @@ export function ViewPageClient({
                 <LikeDislike postId={post.id} />
                 <ShareButton title={postData.title} />
                 {canEdit && (
-                  <motion.button
+                  <m.button
                     whileTap={{ scale: 0.94 }}
                     onClick={() => setShowEditModal(true)}
                     className="flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800/80 px-3.5 py-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700/50 transition-all hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer shadow-sm"
                   >
                     <Pencil className="h-4 w-4 text-zinc-600 dark:text-zinc-300" />
                     Edit
-                  </motion.button>
+                  </m.button>
                 )}
               </div>
             </div>

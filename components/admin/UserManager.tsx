@@ -9,7 +9,7 @@ import { Shield, ShieldOff, Check, X, UserPlus } from "lucide-react";
 import { UserManagerProps } from "@/types";
 import { formatDate } from "@/utils";
 import { api } from "@/lib/api-client";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
   const router = useRouter();
@@ -76,7 +76,7 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
   return (
     <>
       {/* Add User Form */}
-      <motion.form
+      <m.form
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         onSubmit={handleAddUser}
@@ -123,7 +123,7 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
             </Button>
           </div>
         </div>
-      </motion.form>
+      </m.form>
 
       {/* Users Table — horizontally scrollable on mobile */}
       <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
@@ -139,7 +139,7 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
             <AnimatePresence initial={false}>
               {userList.map((u, idx) => (
-                <motion.tr
+                <m.tr
                   key={u.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -159,7 +159,7 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <motion.button
+                    <m.button
                       whileTap={u.id !== currentUserId ? { scale: 0.9 } : undefined}
                       onClick={() => updateUserField(u.id, "isWhitelisted", u.isWhitelisted)}
                       disabled={u.id === currentUserId}
@@ -175,10 +175,10 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
                       ) : (
                         <><X className="h-3 w-3" /> No</>
                       )}
-                    </motion.button>
+                    </m.button>
                   </td>
                   <td className="px-4 py-3">
-                    <motion.button
+                    <m.button
                       whileTap={u.id !== currentUserId ? { scale: 0.9 } : undefined}
                       onClick={() => updateUserField(u.id, "isAdmin", u.isAdmin)}
                       disabled={u.id === currentUserId}
@@ -193,12 +193,12 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
                       ) : (
                         <><ShieldOff className="h-3 w-3" /> No</>
                       )}
-                    </motion.button>
+                    </m.button>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-zinc-500 dark:text-zinc-400">
                     {formatDate(u.createdAt)}
                   </td>
-                </motion.tr>
+                </m.tr>
               ))}
             </AnimatePresence>
           </tbody>

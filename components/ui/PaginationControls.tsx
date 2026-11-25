@@ -4,7 +4,7 @@ import React from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { clsx } from "clsx";
 import { PaginationControlsProps } from "@/types";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 function buildPages(page: number, totalPages: number, maxVisible: number): (number | "ellipsis")[] {
   if (totalPages <= maxVisible) {
@@ -48,7 +48,7 @@ function renderPages(
         …
       </span>
     ) : (
-      <motion.button
+      <m.button
         key={`p-${p}`}
         onClick={() => onPage?.(p)}
         disabled={loading}
@@ -61,7 +61,7 @@ function renderPages(
         )}
       >
         {p}
-      </motion.button>
+      </m.button>
     ),
   );
 }
@@ -101,7 +101,7 @@ export const PaginationControls = React.memo(function PaginationControls({
   if (compact) {
     return (
       <div className={clsx("flex max-w-full items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none", className)}>
-        <motion.button
+        <m.button
           whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
           onClick={onFirst}
@@ -111,8 +111,8 @@ export const PaginationControls = React.memo(function PaginationControls({
           title="First page"
         >
           <ChevronsLeft className="h-3.5 w-3.5" />
-        </motion.button>
-        <motion.button
+        </m.button>
+        <m.button
           whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
           onClick={onPrev}
@@ -122,7 +122,7 @@ export const PaginationControls = React.memo(function PaginationControls({
           title="Previous page"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
-        </motion.button>
+        </m.button>
 
         {/* Mobile Numbers */}
         <div className="flex items-center gap-1 sm:hidden">
@@ -134,7 +134,7 @@ export const PaginationControls = React.memo(function PaginationControls({
           {renderPages(desktopPages, page, loading, onPage, clsx(pgBase, "h-8 w-8 text-xs"), pgAct, pgInact)}
         </div>
 
-        <motion.button
+        <m.button
           whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
           onClick={onNext}
@@ -144,8 +144,8 @@ export const PaginationControls = React.memo(function PaginationControls({
           title="Next page"
         >
           <ChevronRight className="h-3.5 w-3.5" />
-        </motion.button>
-        <motion.button
+        </m.button>
+        <m.button
           whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
           onClick={onLast}
@@ -155,7 +155,7 @@ export const PaginationControls = React.memo(function PaginationControls({
           title="Last page"
         >
           <ChevronsRight className="h-3.5 w-3.5" />
-        </motion.button>
+        </m.button>
       </div>
     );
   }
@@ -168,7 +168,7 @@ export const PaginationControls = React.memo(function PaginationControls({
 
       {/* Mobile */}
       <div className="flex flex-wrap justify-center items-center gap-1 sm:hidden">
-        <motion.button
+        <m.button
           whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
           onClick={onFirst}
@@ -177,8 +177,8 @@ export const PaginationControls = React.memo(function PaginationControls({
           aria-label="First page"
         >
           <ChevronsLeft className="h-4 w-4" />
-        </motion.button>
-        <motion.button
+        </m.button>
+        <m.button
           whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
           onClick={onPrev}
@@ -187,9 +187,9 @@ export const PaginationControls = React.memo(function PaginationControls({
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
-        </motion.button>
+        </m.button>
         {renderPages(mobilePages, page, loading, onPage, clsx(pgBase, "h-8 w-8 text-xs"), pgAct, pgInact)}
-        <motion.button
+        <m.button
           whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
           onClick={onNext}
@@ -198,8 +198,8 @@ export const PaginationControls = React.memo(function PaginationControls({
           aria-label="Next page"
         >
           <ChevronRight className="h-4 w-4" />
-        </motion.button>
-        <motion.button
+        </m.button>
+        <m.button
           whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
           onClick={onLast}
@@ -208,12 +208,12 @@ export const PaginationControls = React.memo(function PaginationControls({
           aria-label="Last page"
         >
           <ChevronsRight className="h-4 w-4" />
-        </motion.button>
+        </m.button>
       </div>
 
       {/* Desktop */}
       <div className="hidden sm:flex flex-wrap justify-center items-center gap-1.5">
-        <motion.button
+        <m.button
           whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
           onClick={onFirst}
@@ -222,8 +222,8 @@ export const PaginationControls = React.memo(function PaginationControls({
           aria-label="First page"
         >
           <ChevronsLeft className="h-4 w-4" />
-        </motion.button>
-        <motion.button
+        </m.button>
+        <m.button
           whileTap={!isFirst && !loading ? { scale: 0.92 } : undefined}
           whileHover={!isFirst && !loading ? { scale: 1.05 } : undefined}
           onClick={onPrev}
@@ -233,9 +233,9 @@ export const PaginationControls = React.memo(function PaginationControls({
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Prev</span>
-        </motion.button>
+        </m.button>
         {renderPages(desktopPages, page, loading, onPage, clsx(pgBase, "h-9 w-9 text-sm"), pgAct, pgInact)}
-        <motion.button
+        <m.button
           whileTap={!isLast && !loading ? { scale: 0.92 } : undefined}
           whileHover={!isLast && !loading ? { scale: 1.05 } : undefined}
           onClick={onNext}
@@ -245,8 +245,8 @@ export const PaginationControls = React.memo(function PaginationControls({
         >
           <span>Next</span>
           <ChevronRight className="h-4 w-4" />
-        </motion.button>
-        <motion.button
+        </m.button>
+        <m.button
           whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
           whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
           onClick={onLast}
@@ -255,7 +255,7 @@ export const PaginationControls = React.memo(function PaginationControls({
           aria-label="Last page"
         >
           <ChevronsRight className="h-4 w-4" />
-        </motion.button>
+        </m.button>
       </div>
     </div>
   );

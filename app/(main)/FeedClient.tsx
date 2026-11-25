@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useFeedFilters } from "@/hooks/useFeedFilters";
-import { MobileFilters } from "@/components/filters/MobileFilters";
 import { ActiveFilters } from "@/components/filters/ActiveFilters";
 import { TagCloud } from "@/components/filters/TagCloud";
 import { PaginationControls } from "@/components/ui/PaginationControls";
@@ -19,7 +18,7 @@ import { BulkAdminBar } from "@/components/feed/BulkAdminBar";
 import { PlaylistCard } from "@/components/media/PlaylistCard";
 import { usePublicPlaylistsQuery } from "@/services/queries";
 import type { EditablePost } from "@/types";
-import { LayoutGroup, motion } from "framer-motion";
+import { LayoutGroup, m } from "framer-motion";
 
 const EditPostModal = dynamic(
   () => import("@/components/media/EditPostModal").then((m) => m.EditPostModal),
@@ -71,7 +70,6 @@ export function FeedClient({
 
   const showPublicPosts = useAppStore((s) => s.showPublicPosts);
 
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<EditablePost | null>(null);
 
   const [resolvedInitialPage] = useState(() => {
@@ -125,7 +123,7 @@ export function FeedClient({
 
   // ---- Scroll: track position (debounced to prevent re-render & storage churn) ----
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
     const handleScroll = () => {
       if (timeoutId) clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
@@ -137,7 +135,6 @@ export function FeedClient({
       window.removeEventListener("scroll", handleScroll);
       if (timeoutId) {
         clearTimeout(timeoutId);
-        setFeedScrollY(window.scrollY);
       }
     };
   }, [setFeedScrollY]);
@@ -153,13 +150,10 @@ export function FeedClient({
 
   // ---- Handlers ----
   const handleTagToggle = (slug: string) => {
-    setActiveTags((prev) => {
-      const next = prev.includes(slug)
-        ? prev.filter((t) => t !== slug)
-        : [...prev, slug];
-      goToPage(1);
-      return next;
-    });
+    setActiveTags((prev) =>
+      prev.includes(slug) ? prev.filter((t) => t !== slug) : [...prev, slug],
+    );
+    goToPage(1);
   };
 
   const handleNextPage = () => {
@@ -221,28 +215,28 @@ export function FeedClient({
   } = usePostSelection(posts, setPosts, addToast);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 sm:py-10 lg:px-10">
+    <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-7 lg:px-10">
       {!isFiltersDisabled && <>
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-9">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-7">
           <div>
-            <span className="mb-2 block text-xs font-medium text-muted">Your space to watch</span>
-            <h1 className="text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.15] tracking-[-0.05em]">Ready when you are<span className="text-accent">.</span></h1>
-            <p className="mt-3 max-w-md text-sm text-muted">Your videos, photos, and playlists, together.</p>
+            <span className="mb-1 block text-xs font-medium text-muted">Your space to watch</span>
+            <h1 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.045em]">Ready when you are<span className="text-accent">.</span></h1>
+            <p className="mt-1.5 max-w-md text-sm text-muted">Your videos, photos, and playlists, together.</p>
           </div>
-          <span className="pb-1 text-xs tabular-nums text-muted" role="status" aria-live="polite">
+          <span className="pb-0.5 text-xs tabular-nums text-muted" role="status" aria-live="polite">
             {loading || loadingPlaylists ? "Updating feed…" : `${(isPlaylistMode ? publicPlaylists.length : total).toLocaleString()} ${isPlaylistMode ? "playlists" : "items"}${hasFilters ? " matching your filters" : " to browse"}`}
           </span>
         </div>
-        <LayoutGroup id="feed-media-tabs"><div role="group" aria-label="Media type" className="mb-5 flex gap-5 border-b border-line sm:gap-8 overflow-x-auto scrollbar-none">
+        <LayoutGroup id="feed-media-tabs"><div role="group" aria-label="Media type" className="mb-4 flex gap-5 border-b border-line sm:gap-8 overflow-x-auto scrollbar-none">
           {[{ value: null, label: "Everything" }, { value: "video", label: "Videos" }, { value: "image", label: "Photos" }, { value: "playlist", label: "Playlists" }].map((item) => <button
             key={item.label}
             type="button"
             aria-pressed={activeMediaType === item.value}
             onClick={() => { setActiveMediaType(item.value); goToPage(1); }}
-            className={`relative min-h-12 shrink-0 pb-3 pt-2 text-[13px] font-medium transition-colors ${activeMediaType === item.value ? "text-foreground" : "text-muted hover:text-foreground"}`}
+            className={`relative min-h-11 shrink-0 pb-2.5 pt-1.5 text-[13px] font-medium transition-colors ${activeMediaType === item.value ? "text-foreground" : "text-muted hover:text-foreground"}`}
           >
             {item.label}
-            {activeMediaType === item.value && <motion.span layoutId="media-type" className="absolute bottom-[-1px] inset-x-0 h-0.5 bg-accent" transition={{ type: "spring", stiffness: 450, damping: 35 }} />}
+            {activeMediaType === item.value && <m.span layoutId="media-type" className="absolute bottom-[-1px] inset-x-0 h-0.5 rounded-full bg-accent" transition={{ type: "spring", stiffness: 450, damping: 35 }} />}
           </button>)}
         </div></LayoutGroup>
       </>}
@@ -254,7 +248,10 @@ export function FeedClient({
           category={activeCategory}
           year={activeYear}
           sort={activeSort}
-          onRemoveMediaType={() => setActiveMediaType(null)}
+          onRemoveMediaType={() => {
+            setActiveMediaType(null);
+            goToPage(1);
+          }}
           onRemoveTag={(slug) => {
             setActiveTags((prev) => prev.filter((t) => t !== slug));
             goToPage(1);
@@ -276,33 +273,6 @@ export function FeedClient({
       )}
 
       <div className="space-y-4">
-        {!isFiltersDisabled && (
-          <MobileFilters
-            isOpen={mobileFiltersOpen}
-            onClose={() => setMobileFiltersOpen(false)}
-            mediaType={activeMediaType}
-            selectedTags={activeTags}
-            tags={tags}
-            category={activeCategory}
-            categories={categories}
-            year={activeYear}
-            onMediaTypeChange={(type) => {
-              setActiveMediaType(type);
-              goToPage(1);
-            }}
-            onTagToggle={handleTagToggle}
-            onCategoryChange={(slug) => {
-              setActiveCategory(slug);
-              goToPage(1);
-            }}
-            onYearChange={(yearVal) => {
-              setActiveYear(yearVal);
-              goToPage(1);
-            }}
-            onClearAll={clearAll}
-          />
-        )}
-
         <div className="w-full">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {!isFiltersDisabled && (
@@ -327,7 +297,10 @@ export function FeedClient({
                 tags={tags}
                 onTagToggle={handleTagToggle}
                 sort={activeSort}
-                onSortChange={(newSort) => setActiveSort(newSort)}
+                onSortChange={(newSort) => {
+                  setActiveSort(newSort);
+                  goToPage(1);
+                }}
                 onClearAll={clearAll}
               />
             )}
@@ -376,16 +349,17 @@ export function FeedClient({
                   ))}
                 </div>
               ) : publicPlaylists.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-300 py-16 text-center dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20">
-                  <p className="text-base font-semibold text-zinc-700 dark:text-zinc-300">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 px-4 py-16 text-center">
+                  <p className="text-base font-semibold text-foreground">
                     No public playlists found
                   </p>
-                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-1 text-sm text-muted">
                     Try adjusting your search query or clear filters.
                   </p>
                   <button
+                    type="button"
                     onClick={clearAll}
-                    className="mt-4 rounded-full bg-zinc-900 px-5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-md transition-all cursor-pointer"
+                    className="mt-4 min-h-10 rounded-md bg-foreground px-5 py-2 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all"
                   >
                     Clear Filters
                   </button>

@@ -5,7 +5,7 @@ import { MediaCard } from "@/components/media/MediaCard";
 import { MediaListItem } from "@/components/media/MediaListItem";
 import { MediaCardSkeleton, MediaListItemSkeleton } from "@/components/ui/Skeleton";
 import { FeedPostsDisplayProps } from "@/types";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 export function FeedPostsDisplay({
   posts,
@@ -38,17 +38,18 @@ export function FeedPostsDisplay({
 
   if (posts.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center border-y border-line px-4 py-16 text-center">
-        <p className="text-base font-semibold text-zinc-700 dark:text-zinc-300">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 px-4 py-16 text-center">
+        <p className="text-base font-semibold text-foreground">
           No media found
         </p>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-muted">
           Try adjusting your search query or active filter tags.
         </p>
         {onClearFilters && (
           <button
+            type="button"
             onClick={onClearFilters}
-            className="mt-4 min-h-11 rounded-md bg-foreground px-5 py-2 text-sm text-background hover:opacity-90"
+            className="mt-4 min-h-10 rounded-md bg-foreground px-5 py-2 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all"
           >
             Clear Filters
           </button>
@@ -60,12 +61,12 @@ export function FeedPostsDisplay({
   return (
     <div
       aria-busy={loading}
-      className={`transition-all duration-300 ease-out ${
-        loading ? "opacity-50 pointer-events-none scale-[0.998]" : "opacity-100 scale-100"
+      className={`transition-opacity duration-200 ease-out ${
+        loading ? "opacity-50 pointer-events-none" : "opacity-100"
       }`}
     >
       <AnimatePresence mode="wait" initial={false}>{viewMode === "grid" ? (
-        <motion.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <m.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {posts.map((post, index) => (
             <MediaCard
               key={post.id}
@@ -77,12 +78,13 @@ export function FeedPostsDisplay({
               onDelete={onDelete}
               onEdit={onEdit}
               deleting={deletingId === post.id}
-              priority={index < 4}
+              priority={index < 2}
+              deferRender={index >= 8}
             />
           ))}
-        </motion.div>
+        </m.div>
       ) : (
-        <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="space-y-0">
+        <m.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="space-y-0">
           {posts.map((post) => (
             <MediaListItem
               key={post.id}
@@ -96,7 +98,7 @@ export function FeedPostsDisplay({
               deleting={deletingId === post.id}
             />
           ))}
-        </motion.div>
+        </m.div>
       )}</AnimatePresence>
     </div>
   );

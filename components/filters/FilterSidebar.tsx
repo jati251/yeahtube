@@ -4,7 +4,7 @@ import React from "react";
 import { clsx } from "clsx";
 import { FilterSidebarProps } from "@/types";
 import { Film, Image as ImageIcon, ListVideo, Layers, Calendar, Tag, Sparkles, X } from "lucide-react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export function FilterSidebar({
   mediaType,
@@ -33,14 +33,14 @@ export function FilterSidebar({
           Filters
         </h3>
         {activeFilters > 0 && (
-          <motion.button
+          <m.button
             whileTap={{ scale: 0.92 }}
             onClick={onClearAll}
             className="flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition-colors cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
             Reset ({activeFilters})
-          </motion.button>
+          </m.button>
         )}
       </div>
 
@@ -60,7 +60,7 @@ export function FilterSidebar({
             const Icon = option.icon;
             const isSelected = mediaType === option.value;
             return (
-              <motion.button
+              <m.button
                 key={option.label}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => onMediaTypeChange(option.value)}
@@ -73,7 +73,7 @@ export function FilterSidebar({
               >
                 <Icon className={clsx("h-3.5 w-3.5", isSelected ? "text-white dark:text-zinc-900" : "text-zinc-400")} />
                 <span className="truncate">{option.label}</span>
-              </motion.button>
+              </m.button>
             );
           })}
         </div>
@@ -87,7 +87,7 @@ export function FilterSidebar({
             Category
           </h4>
           <div className="flex flex-wrap gap-1.5">
-            <motion.button
+            <m.button
               whileTap={{ scale: 0.92 }}
               onClick={() => onCategoryChange(null)}
               className={clsx(
@@ -98,9 +98,9 @@ export function FilterSidebar({
               )}
             >
               All
-            </motion.button>
+            </m.button>
             {categories.map((cat) => (
-              <motion.button
+              <m.button
                 key={cat.id}
                 whileTap={{ scale: 0.92 }}
                 onClick={() => onCategoryChange(category === cat.slug ? null : cat.slug)}
@@ -112,7 +112,7 @@ export function FilterSidebar({
                 )}
               >
                 {cat.name}
-              </motion.button>
+              </m.button>
             ))}
           </div>
         </div>
@@ -125,7 +125,7 @@ export function FilterSidebar({
           Release Year
         </h4>
         <div className="grid grid-cols-3 gap-1.5">
-          <motion.button
+          <m.button
             whileTap={{ scale: 0.92 }}
             onClick={() => onYearChange(null)}
             className={clsx(
@@ -136,9 +136,9 @@ export function FilterSidebar({
             )}
           >
             Any Year
-          </motion.button>
+          </m.button>
           {years.map((y) => (
-            <motion.button
+            <m.button
               key={y}
               whileTap={{ scale: 0.92 }}
               onClick={() => onYearChange(year === y ? null : y)}
@@ -150,7 +150,7 @@ export function FilterSidebar({
               )}
             >
               {y}
-            </motion.button>
+            </m.button>
           ))}
         </div>
       </div>
@@ -166,7 +166,7 @@ export function FilterSidebar({
             {tags.map((tag) => {
               const isSelected = selectedTags.includes(tag.slug);
               return (
-                <motion.button
+                <m.button
                   key={tag.id}
                   whileTap={{ scale: 0.92 }}
                   onClick={() => onTagToggle(tag.slug)}
@@ -178,7 +178,7 @@ export function FilterSidebar({
                   )}
                 >
                   #{tag.name}
-                </motion.button>
+                </m.button>
               );
             })}
           </div>

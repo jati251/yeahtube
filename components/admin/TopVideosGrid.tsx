@@ -6,7 +6,7 @@ import NextImage from "next/image";
 import { Film, Eye, HardDrive } from "lucide-react";
 import { formatBytes, formatDuration } from "@/lib/media-utils";
 import { TopVideoItem } from "@/types";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 interface TopVideosGridProps {
   videos: TopVideoItem[];
@@ -19,7 +19,7 @@ function TopVideoRow({ video, index }: { video: TopVideoItem; index: number }) {
       : `/watch?v=${video.slug || video.postId}`;
 
   return (
-    <motion.div
+    <m.div
       whileHover={{ x: 2 }}
       whileTap={{ scale: 0.98 }}
       transition={{ duration: 0.15 }}
@@ -79,7 +79,7 @@ function TopVideoRow({ video, index }: { video: TopVideoItem; index: number }) {
         </div>
       </div>
       </Link>
-    </motion.div>
+    </m.div>
   );
 }
 

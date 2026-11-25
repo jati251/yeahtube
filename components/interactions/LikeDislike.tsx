@@ -7,7 +7,7 @@ import { LikeDislikeProps } from "@/types";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { formatCompactNumber } from "@/utils";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps) {
   const requireAuth = useRequireAuth();
@@ -45,7 +45,7 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
   if (variant === "vertical") {
     return (
       <div className="flex flex-col items-center gap-4">
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.85 }}
           onClick={() => handleAction("like")}
           disabled={loading}
@@ -61,9 +61,9 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
             <ThumbsUp className={`h-6 w-6 ${current.userAction === "like" ? "fill-current" : ""}`} />
           </div>
           <span className="text-xs text-white font-medium drop-shadow">{formatCompactNumber(current.likes)}</span>
-        </motion.button>
+        </m.button>
 
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.85 }}
           onClick={() => handleAction("dislike")}
           disabled={loading}
@@ -79,14 +79,14 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
             <ThumbsDown className={`h-6 w-6 ${current.userAction === "dislike" ? "fill-current" : ""}`} />
           </div>
           <span className="text-xs text-white font-medium drop-shadow">{formatCompactNumber(current.dislikes)}</span>
-        </motion.button>
+        </m.button>
       </div>
     );
   }
 
   return (
     <div className="inline-flex items-center rounded-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/50 shadow-sm overflow-hidden">
-      <motion.button
+      <m.button
         whileTap={{ scale: 0.92 }}
         onClick={() => handleAction("like")}
         disabled={loading}
@@ -98,11 +98,11 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
       >
         <ThumbsUp className={`h-4 w-4 ${current.userAction === "like" ? "fill-current text-blue-600 dark:text-blue-400" : "text-zinc-600 dark:text-zinc-300"}`} />
         <span>{formatCompactNumber(current.likes)}</span>
-      </motion.button>
+      </m.button>
 
       <div className="h-4 w-[1px] bg-zinc-300 dark:bg-zinc-700 shrink-0" />
 
-      <motion.button
+      <m.button
         whileTap={{ scale: 0.92 }}
         onClick={() => handleAction("dislike")}
         disabled={loading}
@@ -114,7 +114,7 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
       >
         <ThumbsDown className={`h-4 w-4 ${current.userAction === "dislike" ? "fill-current text-red-600 dark:text-red-400" : "text-zinc-600 dark:text-zinc-300"}`} />
         <span>{formatCompactNumber(current.dislikes)}</span>
-      </motion.button>
+      </m.button>
     </div>
   );
 }

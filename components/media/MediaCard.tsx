@@ -8,7 +8,6 @@ import { clsx } from "clsx";
 import { formatDuration, getTimeAgo } from "@/lib/media-utils";
 import { useAppStore } from "@/stores/appStore";
 import { MediaCardProps } from "@/types";
-import { motion } from "framer-motion";
 
 export const MediaCard = React.memo(function MediaCard({
   post,
@@ -20,6 +19,7 @@ export const MediaCard = React.memo(function MediaCard({
   onEdit,
   deleting,
   priority = false,
+  deferRender = false,
 }: MediaCardProps) {
   const href =
     post.mediaType === "video" ? `/watch?v=${post.slug || post.id}` : `/view/${post.id}`;
@@ -29,10 +29,11 @@ export const MediaCard = React.memo(function MediaCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const [previewTriggered, setPreviewTriggered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const previewTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const hoverIntentTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const activePreviewCardId = useAppStore((s) => s.activePreviewCardId);
+  // Scoped boolean selector: only the 1-2 cards transitioning play state re-render
+  const isPlaying = useAppStore((s) => s.activePreviewCardId === post.id);
   const setActivePreviewCardId = useAppStore((s) => s.setActivePreviewCardId);
 
   // Clean up any pending timers on unmount
@@ -43,9 +44,6 @@ export const MediaCard = React.memo(function MediaCard({
     };
   }, []);
 
-  // Derived state: active card is the one playing globally
-  const isPlaying = activePreviewCardId === post.id;
-
   // Auto-stop mobile preview after 3 seconds
   const startPlaying = useCallback(() => {
     setActivePreviewCardId(post.id);
@@ -54,7 +52,6 @@ export const MediaCard = React.memo(function MediaCard({
       videoRef.current.play().catch(() => {});
     }
 
-    // Auto-stop after 3s on mobile
     if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
       previewTimerRef.current = setTimeout(() => {
@@ -74,7 +71,7 @@ export const MediaCard = React.memo(function MediaCard({
       clearTimeout(hoverIntentTimerRef.current);
       hoverIntentTimerRef.current = null;
     }
-    if (activePreviewCardId === post.id) {
+    if (useAppStore.getState().activePreviewCardId === post.id) {
       setActivePreviewCardId(null);
     }
     if (previewTimerRef.current) {
@@ -88,7 +85,7 @@ export const MediaCard = React.memo(function MediaCard({
         videoRef.current.load();
       } catch {}
     }
-  }, [activePreviewCardId, post.id, setActivePreviewCardId]);
+  }, [post.id, setActivePreviewCardId]);
 
   const handleMouseEnter = useCallback(() => {
     if (!post.previewUrl) return;
@@ -109,7 +106,7 @@ export const MediaCard = React.memo(function MediaCard({
 
   const ThumbnailContent = (
     <div
-      className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#05080e] cursor-pointer"
+      className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#05080e] ring-1 ring-inset ring-white/5 cursor-pointer"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onTouchStart={(e) => {
@@ -135,39 +132,49 @@ export const MediaCard = React.memo(function MediaCard({
         />
       )}
       {post.thumbnailUrl ? (
-        <>
-          <NextImage
-            src={post.thumbnailUrl}
-            alt={post.title}
-            fill
-            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
-            className={clsx(
-              "relative z-10 mx-auto h-full w-full object-contain transition-opacity duration-200",
-              isPlaying ? "opacity-0" : "opacity-100"
-            )}
-            loading={priority ? "eager" : "lazy"}
-            priority={priority}
-            decoding="async"
-          />
-        </>
+        <NextImage
+          src={post.thumbnailUrl}
+          alt={post.title}
+          fill
+          sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
+          className={clsx(
+            "relative z-10 mx-auto h-full w-full object-contain transition-[opacity,transform] duration-300 group-hover:scale-[1.03]",
+            isPlaying ? "opacity-0" : "opacity-100",
+          )}
+          loading={priority ? undefined : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          priority={priority}
+          decoding="async"
+        />
       ) : (
-        <div className="flex h-full items-center justify-center text-zinc-400 dark:text-zinc-600">
+        <div className="flex h-full items-center justify-center text-muted">
           {post.mediaType === "video" ? (
-            <Film className="h-12 w-12" />
+            <Film className="h-10 w-10" />
           ) : (
-            <ImageIcon className="h-12 w-12" />
+            <ImageIcon className="h-10 w-10" />
           )}
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 z-30 flex items-center gap-1 sm:gap-1.5 rounded bg-black/85 px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-[11px] font-medium tabular-nums text-white">
-        {post.mediaType === "video" ? <><Play className="h-2 w-2 sm:h-2.5 sm:w-2.5 fill-current" />{post.duration ? formatDuration(post.duration) : "Video"}</> : post.mediaType === "image" ? <><ImageIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> Photo</> : "Mixed"}
+      <div className="pointer-events-none absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 z-30 flex items-center gap-1 sm:gap-1.5 rounded bg-black/85 px-1.5 py-0.5 sm:px-2 sm:py-0.5 text-[10px] sm:text-[11px] font-medium tabular-nums text-white">
+        {post.mediaType === "video" ? (
+          <>
+            <Play className="h-2 w-2 sm:h-2.5 sm:w-2.5 fill-current" />
+            {post.duration ? formatDuration(post.duration) : "Video"}
+          </>
+        ) : post.mediaType === "image" ? (
+          <>
+            <ImageIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> Photo
+          </>
+        ) : (
+          "Mixed"
+        )}
       </div>
     </div>
   );
 
   return (
-    <motion.div
+    <article
       onClick={() => {
         if (selectMode) {
           onToggleSelect?.(post.id);
@@ -175,8 +182,9 @@ export const MediaCard = React.memo(function MediaCard({
       }}
       className={clsx(
         "group relative flex min-w-0 flex-col rounded-lg",
+        deferRender && "feed-card-deferred",
         selectMode && "select-none cursor-pointer",
-        selectMode && selected && "ring-2 ring-zinc-900 dark:ring-zinc-100 bg-zinc-50/50 dark:bg-zinc-800/50"
+        selectMode && selected && "ring-2 ring-accent bg-accent-soft/20",
       )}
     >
       {/* Select Mode Checkbox */}
@@ -205,22 +213,20 @@ export const MediaCard = React.memo(function MediaCard({
       )}
 
       {/* Info Section */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between px-0.5 pt-2 sm:pt-3">
+      <div className="flex min-w-0 flex-1 flex-col justify-between px-0.5 pt-2 sm:pt-2.5">
         <div>
-          {/* Title and Description */}
+          {/* Title */}
           {selectMode ? (
-            <div>
-              <h3
-                className="line-clamp-2 text-[13px] sm:text-[15px] font-medium tracking-[-0.02em] text-foreground leading-snug break-words"
-                title={post.title}
-              >
-                {post.title}
-              </h3>
-            </div>
+            <h3
+              className="line-clamp-2 text-[13px] sm:text-[15px] font-medium tracking-[-0.02em] text-foreground leading-snug break-words"
+              title={post.title}
+            >
+              {post.title}
+            </h3>
           ) : (
             <Link href={href} className="block group/title">
               <h3
-                className="line-clamp-2 text-[13px] sm:text-[15px] font-medium tracking-[-0.02em] text-foreground group-hover/title:underline underline-offset-4 leading-snug break-words"
+                className="line-clamp-2 text-[13px] sm:text-[15px] font-medium tracking-[-0.02em] text-foreground group-hover/title:text-accent transition-colors leading-snug break-words"
                 title={post.title}
               >
                 {post.title}
@@ -236,7 +242,7 @@ export const MediaCard = React.memo(function MediaCard({
                   key={tag.id}
                   className="text-[10px] sm:text-[11px] text-muted truncate max-w-[70px] sm:max-w-none"
                 >
-                  {tag.name}
+                  #{tag.name}
                 </span>
               ))}
               {post.tags.length > 2 && (
@@ -251,7 +257,7 @@ export const MediaCard = React.memo(function MediaCard({
         <div>
           {/* Owner & Channel Info */}
           {post.author && (
-            <div className="mt-1.5 sm:mt-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
+            <div className="mt-1 sm:mt-2 flex items-center justify-between gap-1.5 sm:gap-2">
               <Link
                 href={`/user/${post.author.username}`}
                 onClick={(e) => e.stopPropagation()}
@@ -263,11 +269,7 @@ export const MediaCard = React.memo(function MediaCard({
               </Link>
 
               {post.channel === "private" && (
-                <span
-                  className={clsx(
-                    "shrink-0 rounded border border-line px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] text-muted"
-                  )}
-                >
+                <span className="shrink-0 rounded border border-line px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] text-muted">
                   {post.channel}
                 </span>
               )}
@@ -275,10 +277,10 @@ export const MediaCard = React.memo(function MediaCard({
           )}
 
           {/* Footer stats */}
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 sm:gap-x-3 text-[10px] sm:text-[11px] text-muted">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 text-[10px] sm:text-[11px] text-muted">
             <p className="truncate" suppressHydrationWarning>{timeAgo}</p>
             {post.views !== undefined && (
-              <p className="shrink-0">{post.views.toLocaleString()} views</p>
+              <p className="shrink-0 tabular-nums">{post.views.toLocaleString()} views</p>
             )}
           </div>
         </div>
@@ -288,12 +290,13 @@ export const MediaCard = React.memo(function MediaCard({
       {isAdmin && !selectMode && (
         <div className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2 z-30 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               e.preventDefault();
-              setMenuOpen(!menuOpen);
+              setMenuOpen((prev) => !prev);
             }}
-            className="flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-md bg-black/85 text-white hover:bg-black"
+            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-md bg-black/80 text-white hover:bg-black transition-colors"
             aria-label="More actions"
           >
             <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="currentColor" viewBox="0 0 20 20">
@@ -306,28 +309,30 @@ export const MediaCard = React.memo(function MediaCard({
                 className="fixed inset-0 z-10"
                 onClick={() => setMenuOpen(false)}
               />
-              <div className="absolute right-0 z-20 mt-1 w-32 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="absolute right-0 z-20 mt-1 w-32 rounded-lg border border-line bg-surface py-1 shadow-xl animate-fade-in">
                 {onEdit && (
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
                       setMenuOpen(false);
                       onEdit(post);
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-xs text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-foreground hover:bg-background transition-colors"
                   >
                     Edit
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     setMenuOpen(false);
                     onDelete?.(post.id);
                   }}
                   disabled={deleting}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-zinc-100 disabled:opacity-50 dark:text-red-400 dark:hover:bg-zinc-800 cursor-pointer"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/40 transition-colors"
                 >
                   {deleting ? "Deleting..." : "Delete"}
                 </button>
@@ -336,6 +341,6 @@ export const MediaCard = React.memo(function MediaCard({
           )}
         </div>
       )}
-    </motion.div>
+    </article>
   );
 });

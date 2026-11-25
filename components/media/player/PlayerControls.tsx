@@ -12,7 +12,7 @@ import {
   Settings,
 } from "lucide-react";
 import { QualityOption, PlayerControlsProps } from "@/types";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export type { QualityOption, PlayerControlsProps };
 
@@ -137,7 +137,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           {/* Left: Play/Pause button & Time indicator */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             {onTogglePlay && (
-              <motion.button
+              <m.button
                 whileTap={{ scale: 0.85 }}
                 onClick={onTogglePlay}
                 className="text-white/90 hover:text-white transition-colors cursor-pointer flex items-center justify-center p-0.5"
@@ -149,7 +149,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                 ) : (
                   <Play className="h-4 w-4 sm:h-5 sm:w-5 fill-white ml-0.5" />
                 )}
-              </motion.button>
+              </m.button>
             )}
 
             <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-white/90">
@@ -163,7 +163,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           <div className="flex items-center gap-3 sm:gap-4">
             {/* Volume Control (Desktop) */}
             <div className="hidden sm:flex items-center gap-1.5 group/vol">
-              <motion.button
+              <m.button
                 whileTap={{ scale: 0.85 }}
                 onClick={onToggleMute}
                 className="text-white/80 hover:text-white transition-colors cursor-pointer"
@@ -174,7 +174,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                 ) : (
                   <Volume2 className="h-4 w-4" />
                 )}
-              </motion.button>
+              </m.button>
               <input
                 type="range"
                 min={0}
@@ -195,7 +195,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
             )}
 
             {/* Settings Button */}
-            <motion.button
+            <m.button
               whileTap={{ scale: 0.85 }}
               onClick={onToggleSettings}
               className={`transition-colors cursor-pointer ${
@@ -204,11 +204,11 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
               aria-label="Player Settings"
             >
               <Settings className="h-5 w-5 sm:h-4 sm:w-4" />
-            </motion.button>
+            </m.button>
 
             {/* Picture-in-Picture */}
             {pipSupported && (
-              <motion.button
+              <m.button
                 whileTap={{ scale: 0.85 }}
                 onClick={onTogglePiP}
                 className={`transition-colors cursor-pointer ${
@@ -217,11 +217,11 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                 aria-label="Picture-in-Picture"
               >
                 <PictureInPicture className="h-5 w-5 sm:h-4 sm:w-4" />
-              </motion.button>
+              </m.button>
             )}
 
             {/* Fullscreen Toggle */}
-            <motion.button
+            <m.button
               whileTap={{ scale: 0.85 }}
               onClick={onToggleFullscreen}
               className="text-white/80 hover:text-white transition-colors cursor-pointer"
@@ -232,7 +232,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
               ) : (
                 <Maximize className="h-5 w-5 sm:h-4 sm:w-4" />
               )}
-            </motion.button>
+            </m.button>
           </div>
         </div>
       </div>

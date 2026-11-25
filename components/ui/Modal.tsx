@@ -6,8 +6,7 @@ import { X } from "lucide-react";
 import { ModalProps } from "@/types";
 import { MODAL_SIZE_STYLES } from "@/constants";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
-
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 
 export function Modal({
   isOpen,
@@ -47,23 +46,23 @@ export function Modal({
           }}
         >
           {/* Backdrop */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-sm touch-none"
           />
 
           {/* Modal Dialog */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+          <m.div
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 12 }}
-            transition={{ type: "spring", damping: 25, stiffness: 350 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ type: "spring", damping: 28, stiffness: 380 }}
             className={clsx(
-              "relative z-10 flex w-full max-h-[90vh] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 overscroll-contain",
-              MODAL_SIZE_STYLES[size]
+              "relative z-10 flex w-full max-h-[90vh] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl overscroll-contain",
+              MODAL_SIZE_STYLES[size],
             )}
             role="dialog"
             aria-modal="true"
@@ -71,26 +70,26 @@ export function Modal({
           >
             {/* Header */}
             {title && (
-              <div className="flex shrink-0 items-center justify-between border-b border-zinc-100 px-6 py-4 dark:border-zinc-800/80">
-                <h2 className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+              <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-3.5 sm:px-6 sm:py-4">
+                <h2 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">
                   {title}
                 </h2>
-                <motion.button
-                  whileTap={{ scale: 0.9 }}
+                <button
+                  type="button"
                   onClick={onClose}
-                  className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-md text-muted hover:bg-background hover:text-foreground active:scale-90 transition-all"
                   aria-label="Close"
                 >
                   <X className="h-5 w-5" />
-                </motion.button>
+                </button>
               </div>
             )}
 
             {/* Scrollable Content Body */}
-            <div className="flex-1 overflow-y-auto p-6 scrollbar-thin overscroll-contain">
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 overscroll-contain">
               {children}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

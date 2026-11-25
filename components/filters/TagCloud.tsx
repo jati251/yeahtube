@@ -5,7 +5,7 @@ import { clsx } from "clsx";
 import { X } from "lucide-react";
 import { TagCloudProps } from "@/types";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export function TagCloud({ tags, activeTag, onTagSelect }: TagCloudProps) {
   if (tags.length === 0) return null;
@@ -13,17 +13,17 @@ export function TagCloud({ tags, activeTag, onTagSelect }: TagCloudProps) {
   return (
     <div className="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto">
       {activeTag && (
-        <motion.button
+        <m.button
           whileTap={{ scale: 0.92 }}
           onClick={() => onTagSelect(null)}
           className="inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-200 dark:bg-red-900/50 dark:text-red-300 cursor-pointer"
         >
           Clear
           <X className="h-3 w-3" />
-        </motion.button>
+        </m.button>
       )}
       {tags.map((tag) => (
-        <motion.button
+        <m.button
           key={tag.id}
           whileTap={{ scale: 0.92 }}
           onClick={() => onTagSelect(activeTag === tag.slug ? null : tag.slug)}
@@ -35,7 +35,7 @@ export function TagCloud({ tags, activeTag, onTagSelect }: TagCloudProps) {
           )}
         >
           {tag.name}
-        </motion.button>
+        </m.button>
       ))}
     </div>
   );

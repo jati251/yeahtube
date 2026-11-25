@@ -8,7 +8,7 @@ import { Upload } from "@aws-sdk/lib-storage";
 import { validateExtension } from "@/lib/magic-bytes";
 import { requireCsrf } from "@/lib/csrf";
 import { enqueueTranscode } from "@/lib/transcode-queue";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 import sharp from "sharp";
 import path from "path";
 import { eq, inArray } from "drizzle-orm";
@@ -257,7 +257,7 @@ export async function POST(request: NextRequest) {
 
     // ── Generate Paths ──────────────────────────────────
     const ext = getExtension(filename);
-    const storageId = uuidv4();
+    const storageId = randomUUID();
     const storageFilename = `${storageId}${ext}`;
     const thumbnailFilename = `${storageId}_thumb.webp`;
 

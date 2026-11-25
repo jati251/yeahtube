@@ -19,7 +19,7 @@ import { InfrastructureGrid } from "./InfrastructureGrid";
 import { StorageBreakdownCard } from "./StorageBreakdownCard";
 import { TopVideosGrid } from "./TopVideosGrid";
 import { useAdminStatsQuery } from "@/services/queries";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 export function SystemMetrics({ initialStats }: SystemMetricsProps) {
   const [autoRefresh, setAutoRefresh] = useState(true);
@@ -46,7 +46,7 @@ export function SystemMetrics({ initialStats }: SystemMetricsProps) {
   return (
     <div className="space-y-6">
       {/* Header Controls: Live status & Refresh button */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: -4 }}
         animate={{ opacity: 1, y: 0 }}
         className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
@@ -61,7 +61,7 @@ export function SystemMetrics({ initialStats }: SystemMetricsProps) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <motion.button
+          <m.button
             whileTap={{ scale: 0.92 }}
             onClick={() => setAutoRefresh(!autoRefresh)}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
@@ -71,7 +71,7 @@ export function SystemMetrics({ initialStats }: SystemMetricsProps) {
             }`}
           >
             {autoRefresh ? "Live Auto-Refresh (4s)" : "Paused"}
-          </motion.button>
+          </m.button>
           <Button
             variant="secondary"
             size="sm"
@@ -83,7 +83,7 @@ export function SystemMetrics({ initialStats }: SystemMetricsProps) {
             Refresh
           </Button>
         </div>
-      </motion.div>
+      </m.div>
 
       {/* Infrastructure & Storage 2-Column Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
@@ -109,7 +109,7 @@ export function SystemMetrics({ initialStats }: SystemMetricsProps) {
             { icon: <Tag className="h-5 w-5" />, label: "Active Tags", value: stats.totalTags.toLocaleString(), color: "teal" },
             { icon: <ListVideo className="h-5 w-5" />, label: "Playlists", value: stats.totalPlaylists.toLocaleString(), color: "orange" },
           ].map((item, idx) => (
-            <motion.div
+            <m.div
               key={item.label}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -121,7 +121,7 @@ export function SystemMetrics({ initialStats }: SystemMetricsProps) {
                 value={item.value}
                 color={item.color}
               />
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>

@@ -7,7 +7,6 @@ import { Film, Image as ImageIcon, Clock } from "lucide-react";
 import { clsx } from "clsx";
 import { getQualityLabel, formatDuration, getTimeAgo } from "@/lib/media-utils";
 import { MediaListItemProps } from "@/types";
-import { motion } from "framer-motion";
 
 export const MediaListItem = React.memo(function MediaListItem({
   post,
@@ -27,21 +26,19 @@ export const MediaListItem = React.memo(function MediaListItem({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const ThumbnailContent = (
-    <div className="relative aspect-video w-28 sm:w-48 shrink-0 overflow-hidden rounded-md bg-[#05080e] cursor-pointer group/thumb">
+    <div className="relative aspect-video w-28 sm:w-48 shrink-0 overflow-hidden rounded-lg bg-[#05080e] cursor-pointer group/thumb">
       {post.thumbnailUrl ? (
-        <>
-          <NextImage
-            src={post.thumbnailUrl}
-            alt={post.title}
-            fill
-            sizes="(max-width: 639px) 112px, 192px"
-            className="relative z-10 h-full w-full object-contain"
-            loading="lazy"
-            decoding="async"
-          />
-        </>
+        <NextImage
+          src={post.thumbnailUrl}
+          alt={post.title}
+          fill
+          sizes="(max-width: 639px) 112px, 192px"
+          className="relative z-10 h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
-        <div className="flex h-full items-center justify-center text-zinc-500">
+        <div className="flex h-full items-center justify-center text-muted">
           {post.mediaType === "video" ? (
             <Film className="h-6 w-6" />
           ) : (
@@ -59,7 +56,7 @@ export const MediaListItem = React.memo(function MediaListItem({
             {quality.label}
           </span>
         ) : post.mediaType === "image" ? (
-          <span className="rounded bg-black/60 backdrop-blur-md px-1.5 py-0.5 text-[9px] font-bold text-white shadow-sm">
+          <span className="rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">
             Photo
           </span>
         ) : null}
@@ -67,7 +64,7 @@ export const MediaListItem = React.memo(function MediaListItem({
 
       {/* Video duration badge */}
       {post.mediaType === "video" && post.duration && (
-        <div className="absolute bottom-1.5 right-1.5 z-20 flex items-center gap-1 rounded-md bg-black/80 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm shadow">
+        <div className="absolute bottom-1.5 right-1.5 z-20 flex items-center gap-1 rounded bg-black/85 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-white">
           <Clock className="h-2.5 w-2.5" />
           {formatDuration(post.duration)}
         </div>
@@ -76,18 +73,16 @@ export const MediaListItem = React.memo(function MediaListItem({
   );
 
   return (
-    <motion.div
+    <div
       onClick={() => {
         if (selectMode) {
           onToggleSelect?.(post.id);
         }
       }}
       className={clsx(
-        "group relative flex min-w-0 items-start gap-3 border-b border-line py-4 sm:gap-5",
+        "group relative flex min-w-0 items-start gap-3 border-b border-line py-3.5 sm:gap-5 sm:py-4 rounded-lg px-2 -mx-2 transition-colors hover:bg-surface/60",
         selectMode && "select-none cursor-pointer",
-        selectMode &&
-          selected &&
-          "ring-2 ring-zinc-900 bg-zinc-100/40 dark:ring-zinc-100 dark:bg-zinc-800/40"
+        selectMode && selected && "ring-2 ring-accent bg-accent-soft/30",
       )}
     >
       {/* Selection checkbox */}
@@ -101,7 +96,7 @@ export const MediaListItem = React.memo(function MediaListItem({
             aria-label={`Select ${post.title}`}
             checked={selected || false}
             onChange={() => onToggleSelect?.(post.id)}
-            className="h-4 w-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-950 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:ring-zinc-300"
+            className="h-5 w-5 rounded border-line accent-accent"
           />
         </div>
       )}
@@ -121,7 +116,7 @@ export const MediaListItem = React.memo(function MediaListItem({
           {/* Title */}
           {selectMode ? (
             <h3
-              className="line-clamp-2 text-xs sm:text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-50 leading-snug break-words"
+              className="line-clamp-2 text-xs sm:text-sm font-medium tracking-tight text-foreground leading-snug break-words"
               title={post.title}
             >
               {post.title}
@@ -129,7 +124,7 @@ export const MediaListItem = React.memo(function MediaListItem({
           ) : (
             <Link href={href} className="block group/title">
               <h3
-                className="line-clamp-2 text-sm sm:text-base font-medium tracking-tight text-foreground group-hover/title:underline underline-offset-4 leading-snug break-words"
+                className="line-clamp-2 text-sm sm:text-base font-medium tracking-tight text-foreground group-hover/title:text-accent transition-colors leading-snug break-words"
                 title={post.title}
               >
                 {post.title}
@@ -151,11 +146,7 @@ export const MediaListItem = React.memo(function MediaListItem({
               </Link>
 
               {post.channel === "private" && (
-                <span
-                  className={clsx(
-                    "shrink-0 rounded border border-line px-1.5 py-0.5 text-[10px] text-muted"
-                  )}
-                >
+                <span className="shrink-0 rounded border border-line px-1.5 py-0.5 text-[10px] text-muted">
                   {post.channel}
                 </span>
               )}
@@ -167,7 +158,7 @@ export const MediaListItem = React.memo(function MediaListItem({
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-muted">
           {post.views !== undefined && (
             <>
-              <span className="shrink-0">{post.views.toLocaleString()} views</span>
+              <span className="shrink-0 tabular-nums">{post.views.toLocaleString()} views</span>
               <span>•</span>
             </>
           )}
@@ -175,9 +166,7 @@ export const MediaListItem = React.memo(function MediaListItem({
           {post.category && (
             <>
               <span>•</span>
-              <span className="truncate text-zinc-500 dark:text-zinc-400">
-                {post.category}
-              </span>
+              <span className="truncate text-muted">{post.category}</span>
             </>
           )}
         </div>
@@ -187,12 +176,13 @@ export const MediaListItem = React.memo(function MediaListItem({
       {isAdmin && !selectMode && (
         <div className="relative z-30 shrink-0 self-start">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               e.preventDefault();
-              setMenuOpen(!menuOpen);
+              setMenuOpen((prev) => !prev);
             }}
-            className="flex h-11 w-11 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-foreground transition-colors"
+            className="flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-foreground transition-colors"
             aria-label="More actions"
           >
             <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
@@ -205,21 +195,23 @@ export const MediaListItem = React.memo(function MediaListItem({
                 className="fixed inset-0 z-10"
                 onClick={() => setMenuOpen(false)}
               />
-              <div className="absolute right-0 z-20 mt-1 w-32 rounded-xl border border-zinc-200/90 bg-white py-1 shadow-xl dark:border-zinc-800/90 dark:bg-[#141417] animate-in zoom-in-95 duration-150">
+              <div className="absolute right-0 z-20 mt-1 w-32 rounded-lg border border-line bg-surface py-1 shadow-xl animate-fade-in">
                 {onEdit && (
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
                       setMenuOpen(false);
                       onEdit(post);
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60 cursor-pointer transition-colors"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-foreground hover:bg-background transition-colors"
                   >
                     Edit
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     e.preventDefault();
@@ -227,7 +219,7 @@ export const MediaListItem = React.memo(function MediaListItem({
                     onDelete?.(post.id);
                   }}
                   disabled={deleting}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/40 cursor-pointer transition-colors"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/40 transition-colors"
                 >
                   {deleting ? "Deleting..." : "Delete"}
                 </button>
@@ -236,6 +228,6 @@ export const MediaListItem = React.memo(function MediaListItem({
           )}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 });

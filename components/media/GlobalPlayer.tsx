@@ -5,18 +5,13 @@ import { useAppStore } from "@/stores/appStore";
 import { attachHlsOrNative } from "@/lib/hls-helper";
 
 /**
- * Persistent hidden video element rendered in the root layout.
- * When activated via the global store, it mounts the video, seeks to the
- * saved position, and enters native Picture-in-Picture mode.
- * Because this component lives in the layout, it survives route changes —
- * so PiP keeps playing even when navigating away from the watch page.
- *
- * Handles video switching: if the store's videoUrl changes while isActive
- * is still true (user navigated to a different watch page and clicked PiP),
- * it tears down the old video and sets up the new one.
+ * Persistent hidden video element rendered in the main layout.
+ * Only mounts the <video> element while Picture-in-Picture is active
+ * and subscribes strictly to PiP slices to avoid unrelated re-renders.
  */
 export function GlobalPlayer() {
-  const { globalPiP, deactivateGlobalPiP } = useAppStore();
+  const globalPiP = useAppStore((s) => s.globalPiP);
+  const deactivateGlobalPiP = useAppStore((s) => s.deactivateGlobalPiP);
   const videoRef = useRef<HTMLVideoElement>(null);
   const setupKeyRef = useRef(0);
 
@@ -28,7 +23,6 @@ export function GlobalPlayer() {
 
     const key = ++setupKeyRef.current;
 
-    // Clear any previous video state
     video.pause();
     video.removeAttribute("src");
     video.load();
@@ -40,13 +34,11 @@ export function GlobalPlayer() {
     video.volume = 1;
 
     const onLoadedMetadata = async () => {
-      if (setupKeyRef.current !== key) return; // stale callback
+      if (setupKeyRef.current !== key) return;
       video.currentTime = globalPiP.currentTime;
 
       try {
         await video.play();
-        // If PiP is already showing (from a previous video switch),
-        // no need to request again — it automatically shows the new src.
         if (!document.pictureInPictureElement) {
           await video.requestPictureInPicture();
         }
@@ -80,27 +72,22 @@ export function GlobalPlayer() {
     };
   }, [globalPiP.isActive, globalPiP.videoUrl, globalPiP.currentTime, globalPiP.poster, deactivateGlobalPiP]);
 
-  // ── Deactivate: exit PiP and clean up ─────────────────
+  // ── Deactivate: exit PiP cleanly ─────────────────────
   useEffect(() => {
     if (globalPiP.isActive) return;
-    const video = videoRef.current;
-    if (!video) return;
-
-    if (document.pictureInPictureElement) {
+    if (typeof document !== "undefined" && document.pictureInPictureElement) {
       document.exitPictureInPicture().catch(() => {});
     }
-
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
   }, [globalPiP.isActive]);
+
+  if (!globalPiP.isActive) return null;
 
   return (
     <video
       ref={videoRef}
       className="hidden"
       playsInline
-      preload="auto"
+      preload="metadata"
       aria-hidden="true"
     />
   );
