@@ -20,18 +20,18 @@ export function ConfirmModal({
   const variantStyles = {
     danger: {
       icon: "text-red-600 dark:text-red-400",
-      bg: "bg-red-100 dark:bg-red-900/30",
-      button: "bg-red-600 hover:bg-red-700 focus:ring-red-500 text-white",
+      bg: "bg-red-500/10 border border-red-500/20",
+      button: "bg-red-600 hover:bg-red-700 text-white",
     },
     warning: {
-      icon: "text-yellow-600 dark:text-yellow-400",
-      bg: "bg-yellow-100 dark:bg-yellow-900/30",
-      button: "bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-500 text-white",
+      icon: "text-amber-600 dark:text-amber-400",
+      bg: "bg-amber-500/10 border border-amber-500/20",
+      button: "bg-amber-600 hover:bg-amber-700 text-white",
     },
     info: {
-      icon: "text-zinc-900 dark:text-zinc-100",
-      bg: "bg-zinc-100 dark:bg-zinc-800",
-      button: "bg-zinc-900 hover:bg-zinc-800 focus:ring-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200",
+      icon: "text-accent",
+      bg: "bg-accent-soft border border-accent/20",
+      button: "bg-accent hover:opacity-90 text-on-accent",
     },
   };
 
@@ -39,36 +39,34 @@ export function ConfirmModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="sm">
-      <div className="flex flex-col items-center text-center">
-        {/* Icon */}
-        <div className={clsx("mb-4 rounded-full p-3", styles.bg)}>
-          <AlertTriangle className={clsx("h-6 w-6", styles.icon)} />
+      <div className="flex flex-col items-center text-center pt-1">
+        <div className={clsx("mb-4 flex h-12 w-12 items-center justify-center rounded-xl", styles.bg)}>
+          <AlertTriangle className={clsx("h-6 w-6", styles.icon)} aria-hidden="true" />
         </div>
 
-        {/* Title */}
-        <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="font-display text-lg font-semibold text-foreground">
           {title}
         </h3>
 
-        {/* Message */}
-        <p className="mt-2 text-sm text-zinc-650 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-muted">
           {message}
         </p>
 
-        {/* Actions */}
-        <div className="mt-6 flex w-full gap-3">
+        <div className="mt-6 flex w-full gap-2.5">
           <button
+            type="button"
             onClick={onClose}
             disabled={loading}
-            className="flex-1 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
+            className="flex-1 min-h-11 rounded-lg border border-line bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover disabled:opacity-50 transition-colors"
           >
             {cancelLabel}
           </button>
           <button
+            type="button"
             onClick={onConfirm}
             disabled={loading}
             className={clsx(
-              "flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50",
+              "flex-1 min-h-11 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50",
               styles.button,
             )}
           >

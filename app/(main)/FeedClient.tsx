@@ -215,25 +215,30 @@ export function FeedClient({
   } = usePostSelection(posts, setPosts, addToast);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-7 lg:px-10">
+    <div className="mx-auto max-w-[1440px] px-3.5 py-4 sm:px-6 sm:py-6 lg:px-10">
       {!isFiltersDisabled && <>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-7">
-          <div>
-            <span className="mb-1 block text-xs font-medium text-muted">Your space to watch</span>
-            <h1 className="text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.045em]">Ready when you are<span className="text-accent">.</span></h1>
-            <p className="mt-1.5 max-w-md text-sm text-muted">Your videos, photos, and playlists, together.</p>
+        <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2 sm:mb-5">
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              Browse<span className="text-accent">.</span>
+            </h1>
+            <span className="hidden sm:inline text-xs text-muted">
+              Videos, photos, and playlists
+            </span>
           </div>
-          <span className="pb-0.5 text-xs tabular-nums text-muted" role="status" aria-live="polite">
-            {loading || loadingPlaylists ? "Updating feed…" : `${(isPlaylistMode ? publicPlaylists.length : total).toLocaleString()} ${isPlaylistMode ? "playlists" : "items"}${hasFilters ? " matching your filters" : " to browse"}`}
+          <span className="rounded-md bg-surface border border-line px-2.5 py-1 text-[11px] font-medium tabular-nums text-muted" role="status" aria-live="polite">
+            {loading || loadingPlaylists
+              ? "Updating…"
+              : `${(isPlaylistMode ? publicPlaylists.length : total).toLocaleString()} ${isPlaylistMode ? "playlists" : "items"}${hasFilters ? " matched" : ""}`}
           </span>
         </div>
-        <LayoutGroup id="feed-media-tabs"><div role="group" aria-label="Media type" className="mb-4 flex gap-5 border-b border-line sm:gap-8 overflow-x-auto scrollbar-none">
+        <LayoutGroup id="feed-media-tabs"><div role="group" aria-label="Media type" className="mb-4 flex gap-5 border-b border-line sm:gap-7 overflow-x-auto scrollbar-none">
           {[{ value: null, label: "Everything" }, { value: "video", label: "Videos" }, { value: "image", label: "Photos" }, { value: "playlist", label: "Playlists" }].map((item) => <button
             key={item.label}
             type="button"
             aria-pressed={activeMediaType === item.value}
             onClick={() => { setActiveMediaType(item.value); goToPage(1); }}
-            className={`relative min-h-11 shrink-0 pb-2.5 pt-1.5 text-[13px] font-medium transition-colors ${activeMediaType === item.value ? "text-foreground" : "text-muted hover:text-foreground"}`}
+            className={`relative min-h-11 shrink-0 pb-2.5 pt-1 text-[13px] font-medium transition-colors ${activeMediaType === item.value ? "text-foreground font-semibold" : "text-muted hover:text-foreground"}`}
           >
             {item.label}
             {activeMediaType === item.value && <m.span layoutId="media-type" className="absolute bottom-[-1px] inset-x-0 h-0.5 rounded-full bg-accent" transition={{ type: "spring", stiffness: 450, damping: 35 }} />}

@@ -41,17 +41,24 @@ export function PlaylistLikeButton({
 
   return (
     <button
+      type="button"
       onClick={handleToggle}
       disabled={likeMutation.isPending}
+      aria-pressed={isLiked}
       className={clsx(
-        "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold border transition-all active:scale-95 cursor-pointer shadow-sm",
+        "flex min-h-10 sm:min-h-11 items-center gap-2 rounded-lg px-3.5 text-xs sm:text-sm font-medium border transition-colors active:scale-95",
         isLiked
-          ? "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/60 shadow-rose-500/10"
-          : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border-zinc-200 dark:bg-zinc-800/80 dark:text-zinc-200 dark:border-zinc-700/60 dark:hover:bg-zinc-700",
+          ? "bg-rose-500/10 text-rose-600 border-rose-500/30 dark:text-rose-400"
+          : "bg-surface text-foreground hover:bg-surface-hover border-line",
       )}
     >
-      <Heart className={clsx("h-4 w-4", isLiked ? "fill-current text-rose-500" : "text-zinc-500 dark:text-zinc-400")} />
-      <span>{isLiked ? "Favorited" : "Favorite"} ({currentLikes})</span>
+      <Heart
+        className={clsx("h-4 w-4", isLiked ? "fill-current text-rose-500" : "text-muted")}
+        aria-hidden="true"
+      />
+      <span className="tabular-nums">
+        {isLiked ? "Favorited" : "Favorite"} ({currentLikes})
+      </span>
     </button>
   );
 }

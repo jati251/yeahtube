@@ -152,6 +152,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
+        <meta name="color-scheme" content="light dark" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(globalJsonLd) }}

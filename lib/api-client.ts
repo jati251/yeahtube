@@ -67,7 +67,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
           : `Request failed with status ${response.status}`;
 
     // Global Interceptor: Auto-redirect to login on 401 Unauthorized
-    if (response.status === 401 && typeof window !== "undefined") {
+    // Skip redirect if already on /login or calling /api/auth/login so inline form errors display properly
+    if (
+      response.status === 401 &&
+      typeof window !== "undefined" &&
+      window.location.pathname !== "/login" &&
+      !endpoint.startsWith("/api/auth/login")
+    ) {
       const currentPath = window.location.pathname + window.location.search;
       // Use window.location to force a hard redirect
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination

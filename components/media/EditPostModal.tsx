@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { useCategoriesQuery, useUpdatePostMutation } from "@/services/queries";
 import { EditablePost, EditPostModalProps } from "@/types";
@@ -19,32 +19,35 @@ export function EditPostModal({
   const [title, setTitle] = useState(post?.title || "");
   const [description, setDescription] = useState(post?.description || "");
   const [channel, setChannel] = useState<"public" | "private">(post?.channel || "private");
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null | undefined>(
+    post?.categoryId ?? undefined,
+  );
   const [error, setError] = useState("");
 
   const { data: categoriesData, isLoading: fetchingCategories } = useCategoriesQuery(isOpen);
-  const categories = categoriesData?.categories || [];
+  const categories = useMemo(() => categoriesData?.categories || [], [categoriesData?.categories]);
 
   const updateMutation = useUpdatePostMutation(post?.id || 0);
 
-  // Adjust state during render when post prop changes (official React recommended pattern)
   if (post !== prevPost) {
     setPrevPost(post);
     setTitle(post?.title || "");
     setDescription(post?.description || "");
     setChannel(post?.channel || "private");
+    setSelectedCategoryId(post?.categoryId ?? undefined);
+    setError("");
+  }
 
-    // Match category
-    let matchedCatId: number | null = null;
-    if (post?.categoryId !== undefined && post?.categoryId !== null) {
-      matchedCatId = post.categoryId;
-    } else if (post?.category && categories.length > 0) {
+  // Derive effective categoryId cleanly even if categories finish loading after mount
+  const effectiveCategoryId = useMemo<number | null>(() => {
+    if (selectedCategoryId !== undefined) return selectedCategoryId;
+    if (post?.category && categories.length > 0) {
       const catName = typeof post.category === "string" ? post.category : post.category.name;
       const matched = categories.find((c) => c.name === catName);
-      if (matched) matchedCatId = matched.id;
+      if (matched) return matched.id;
     }
-    setCategoryId(matchedCatId);
-  }
+    return null;
+  }, [selectedCategoryId, post?.category, categories]);
 
   if (!post) return null;
 
@@ -60,7 +63,7 @@ export function EditPostModal({
       {
         title: title.trim(),
         description: description.trim(),
-        categoryId,
+        categoryId: effectiveCategoryId,
         channel,
       },
       {
@@ -88,87 +91,101 @@ export function EditPostModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Edit Post">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-lg bg-red-500/10 p-3 text-sm text-red-500 border border-red-500/20">
+          <div
+            role="alert"
+            className="rounded-lg bg-red-500/10 p-3 text-xs font-medium text-red-600 dark:text-red-400 border border-red-500/20"
+          >
             {error}
           </div>
         )}
 
         <div>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+          <label
+            htmlFor="edit-post-title"
+            className="block text-xs font-semibold text-foreground mb-1.5"
+          >
             Title
           </label>
           <input
+            id="edit-post-title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+            className="min-h-11 w-full rounded-lg border border-line bg-background px-3.5 text-sm text-foreground focus:border-accent transition-colors"
             placeholder="Enter title"
             required
           />
         </div>
 
-        {/* Channel Visibility */}
         <div>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+          <span className="block text-xs font-semibold text-foreground mb-1.5">
             Channel Visibility
-          </label>
-          <div className="grid grid-cols-2 gap-2">
+          </span>
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => setChannel("private")}
               className={clsx(
-                "flex items-center gap-2 rounded-xl border p-2.5 text-xs font-semibold transition-all cursor-pointer",
+                "flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors",
                 channel === "private"
-                  ? "border-blue-500 bg-blue-50/50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-500"
-                  : "border-zinc-200 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-line bg-background text-muted hover:text-foreground",
               )}
             >
-              <Lock className="h-4 w-4 text-amber-500" />
-              Private (Logged-in)
+              <Lock className="h-4 w-4 text-amber-500" aria-hidden="true" />
+              Private
             </button>
             <button
               type="button"
               onClick={() => setChannel("public")}
               className={clsx(
-                "flex items-center gap-2 rounded-xl border p-2.5 text-xs font-semibold transition-all cursor-pointer",
+                "flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors",
                 channel === "public"
-                  ? "border-emerald-500 bg-emerald-50/50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-500"
-                  : "border-zinc-200 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                  ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "border-line bg-background text-muted hover:text-foreground",
               )}
             >
-              <Globe className="h-4 w-4 text-emerald-500" />
-              Public (Everyone)
+              <Globe className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+              Public
             </button>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+          <label
+            htmlFor="edit-post-description"
+            className="block text-xs font-semibold text-foreground mb-1.5"
+          >
             Description
           </label>
           <textarea
+            id="edit-post-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+            className="w-full rounded-lg border border-line bg-background p-3 text-sm text-foreground placeholder:text-muted focus:border-accent transition-colors"
             placeholder="Enter description (optional)"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+          <label
+            htmlFor="edit-post-category"
+            className="block text-xs font-semibold text-foreground mb-1.5"
+          >
             Category
           </label>
           {fetchingCategories ? (
-            <div className="h-10 w-full animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
+            <div className="h-11 w-full animate-pulse rounded-lg bg-line/60" />
           ) : (
             <select
-              value={categoryId ?? ""}
+              id="edit-post-category"
+              value={effectiveCategoryId ?? ""}
               onChange={(e) => {
                 const val = e.target.value;
-                setCategoryId(val === "" ? null : Number(val));
+                setSelectedCategoryId(val === "" ? null : Number(val));
               }}
-              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+              className="min-h-11 w-full rounded-lg border border-line bg-background px-3 text-sm text-foreground focus:border-accent transition-colors"
             >
               <option value="">None (Uncategorized)</option>
               {categories.map((c) => (
@@ -180,21 +197,21 @@ export function EditPostModal({
           )}
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="pt-4 border-t border-line flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
             disabled={updateMutation.isPending}
-            className="rounded-xl px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="min-h-10 rounded-lg px-4 text-xs sm:text-sm font-medium text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={updateMutation.isPending}
-            className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
+            className="min-h-10 rounded-lg bg-accent px-4 text-xs sm:text-sm font-semibold text-on-accent hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {updateMutation.isPending ? "Saving..." : "Save Changes"}
+            {updateMutation.isPending ? "Saving…" : "Save Changes"}
           </button>
         </div>
       </form>

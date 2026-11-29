@@ -13,8 +13,12 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  const playlistId = Number(id);
+  if (!Number.isInteger(playlistId) || playlistId <= 0) {
+    return { title: "Playlist Not Found" };
+  }
   const user = await getCurrentUser();
-  const { playlist, posts, author } = await getPlaylistDetails(parseInt(id, 10), user?.id);
+  const { playlist, posts, author } = await getPlaylistDetails(playlistId, user?.id);
 
   if (!playlist) {
     return {
@@ -50,7 +54,14 @@ export default async function PlaylistPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const playlistId = parseInt(id, 10);
+  const playlistId = Number(id);
+  if (!Number.isInteger(playlistId) || playlistId <= 0) {
+    return (
+      <div className="flex min-h-[50dvh] items-center justify-center px-4 text-center">
+        <h1 className="font-display text-xl font-semibold text-foreground">Playlist not found</h1>
+      </div>
+    );
+  }
   const user = await getCurrentUser();
 
   const { notFound, isPrivate, playlist, posts, author, likes, userLiked } =
@@ -58,16 +69,16 @@ export default async function PlaylistPage({
 
   if (notFound || !playlist) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Playlist not found</h1>
+      <div className="flex min-h-[50dvh] items-center justify-center px-4 text-center">
+        <h1 className="font-display text-xl font-semibold text-foreground">Playlist not found</h1>
       </div>
     );
   }
 
   if (isPrivate) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">This playlist is private</h1>
+      <div className="flex min-h-[50dvh] items-center justify-center px-4 text-center">
+        <h1 className="font-display text-xl font-semibold text-foreground">This playlist is private</h1>
       </div>
     );
   }

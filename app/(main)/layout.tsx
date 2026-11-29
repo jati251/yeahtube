@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getAllCategories } from "@/lib/queries";
 import { Header } from "@/components/layout/Header";
@@ -17,15 +18,26 @@ export default async function MainLayout({
   ]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden">
-      <Header
-        username={user?.username}
-        isAdmin={user?.isAdmin}
-        categories={categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug }))}
-      />
-      <a href="#main-content" className="fixed left-4 top-2 z-[100] -translate-y-20 rounded-md bg-foreground px-4 py-3 text-background focus:translate-y-0">Skip to content</a>
-      <main id="main-content" className="overflow-x-hidden pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
-      <MobileNav />
+    <div className="min-h-dvh overflow-x-clip">
+      <Suspense fallback={<div className="h-[64px] sm:h-[68px] border-b border-line bg-background" />}>
+        <Header
+          username={user?.username}
+          isAdmin={user?.isAdmin}
+          categories={categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug }))}
+        />
+      </Suspense>
+      <a
+        href="#main-content"
+        className="fixed left-4 top-2 z-[100] -translate-y-24 rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background shadow-lg transition-transform focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <main id="main-content" className="overflow-x-clip pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
+        {children}
+      </main>
+      <Suspense fallback={null}>
+        <MobileNav />
+      </Suspense>
       <GlobalPlayer />
     </div>
   );

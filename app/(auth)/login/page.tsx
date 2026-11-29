@@ -2,21 +2,29 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { YeahTubeIcon } from "@/components/ui/BrandLogo";
 import Link from "next/link";
+import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { YeahTubeIcon } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useLoginMutation } from "@/services/queries";
 
+function getSafeRedirect(): string {
+  if (typeof window === "undefined") return "/";
+  const raw = new URLSearchParams(window.location.search).get("redirect") || "/";
+  // Prevent open redirects: must be a relative path starting with single '/'
+  if (!raw.startsWith("/") || raw.startsWith("//")) {
+    return "/";
+  }
+  return raw;
+}
+
 export default function LoginPage() {
   const router = useRouter();
-  const redirect =
-    typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("redirect") || "/"
-      : "/";
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -24,12 +32,18 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedUser = username.trim();
+    if (!trimmedUser || !password) {
+      setError("Please enter both username and password.");
+      return;
+    }
+
     setError("");
     setLoading(true);
 
     try {
-      await loginMutation.mutateAsync({ username, password });
-      router.push(redirect);
+      await loginMutation.mutateAsync({ username: trimmedUser, password });
+      router.push(getSafeRedirect());
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "An unexpected error occurred");
@@ -39,28 +53,31 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">
         {/* Logo */}
-        <div className="mb-8 text-center">
-          <Link href="/" aria-label="Back to YeahTube" className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-surface">
-            <YeahTubeIcon size={44} />
+        <div className="mb-7 text-center">
+          <Link
+            href="/"
+            aria-label="Back to YeahTube"
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-line bg-surface hover:border-muted transition-colors"
+          >
+            <YeahTubeIcon size={38} />
           </Link>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-            Welcome back.
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Welcome back<span className="text-accent">.</span>
           </h1>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-1.5 text-sm text-muted">
             Sign in to your account
           </p>
         </div>
 
         {/* Login form */}
-        {/* method + action provide a JS-free fallback if the bundle fails to load */}
         <form
           method="POST"
           action="/api/auth/login"
           onSubmit={handleSubmit}
-          className="rounded-lg border border-line bg-surface p-6 sm:p-7"
+          className="rounded-xl border border-line bg-surface p-6 sm:p-7"
         >
           <div className="space-y-4">
             <Input
@@ -75,20 +92,47 @@ export default function LoginPage() {
               autoFocus
             />
 
-            <Input
-              label="Password"
-              name="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-              autoComplete="current-password"
-            />
+            <div className="w-full">
+              <label
+                htmlFor="login-password"
+                className="mb-1.5 block text-xs font-semibold text-foreground"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  required
+                  autoComplete="current-password"
+                  className="block min-h-11 w-full rounded-lg border border-line bg-background pl-3.5 pr-11 py-2.5 text-sm text-foreground placeholder:text-muted hover:border-muted focus:border-accent transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-md text-muted hover:text-foreground transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
 
             {error && (
-              <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-900/30 dark:text-red-400">
-                {error}
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-xs font-medium text-red-600 dark:text-red-400"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
               </div>
             )}
 

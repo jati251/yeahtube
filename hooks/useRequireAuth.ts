@@ -5,7 +5,7 @@ import { useSessionQuery } from "@/services/queries/useSessionQuery";
  * A hook that returns a wrapper function for event handlers.
  * If the user is logged in, it executes the provided callback.
  * If the user is not logged in, it redirects to the login page
- * with the current path as the redirect destination.
+ * with the current path + query string as the redirect destination.
  */
 export function useRequireAuth() {
   const router = useRouter();
@@ -18,8 +18,11 @@ export function useRequireAuth() {
     return (...args: Args): R | undefined => {
       if (isLoading) return undefined; // Prevent action while checking auth status
       if (!session?.authenticated) {
-        // Redirect to login page, appending the current path so they come back after auth
-        router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
+        const currentUrl =
+          typeof window !== "undefined"
+            ? `${window.location.pathname}${window.location.search}`
+            : pathname;
+        router.push(`/login?redirect=${encodeURIComponent(currentUrl)}`);
         return undefined;
       }
       return callback(...args);

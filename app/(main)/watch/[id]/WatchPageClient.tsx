@@ -140,9 +140,9 @@ export function WatchPageClient({
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pt-0 pb-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+    <div className="mx-auto max-w-[1440px] px-3.5 pt-0 pb-6 sm:px-6 sm:py-6 lg:px-10 lg:py-8">
       <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12 xl:gap-x-10">
-        <div className="sticky top-[124px] z-30 -mx-4 bg-black sm:top-[72px] sm:mx-0 sm:bg-transparent lg:static lg:col-span-8 lg:col-start-1 lg:row-start-1">
+        <div className="sticky top-16 z-30 -mx-3.5 bg-black sm:top-[68px] sm:mx-0 sm:bg-transparent lg:static lg:col-span-8 lg:col-start-1 lg:row-start-1">
           {currentVideo && (
             <VideoPlayer
               key={post.id}
@@ -161,65 +161,66 @@ export function WatchPageClient({
         </div>
 
         <div className="lg:col-span-8 lg:col-start-1 lg:row-start-2">
-          <div className="mt-4 lg:mt-0">
+          <div className="mt-2 sm:mt-3 lg:mt-0">
             {/* Title */}
-            <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-zinc-900 dark:text-zinc-50 break-words !whitespace-normal leading-snug !line-clamp-none">
+            <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-foreground break-words leading-snug">
               {postData.title}
             </h1>
 
             {/* Author & Action Bar */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4 dark:border-zinc-800">
-              <div className="flex items-center gap-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+              <div className="flex items-center gap-3 min-w-0">
                 {postData.author ? (
                   <Link
                     href={`/user/${postData.author.username}`}
-                    className="flex items-center gap-3 group/owner"
+                    className="flex items-center gap-3 min-w-0 group/owner"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-accent-soft text-sm font-semibold text-accent">
                       {postData.author.username.charAt(0).toUpperCase()}
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-foreground group-hover/owner:text-accent text-sm sm:text-base">
+                        <span className="truncate font-semibold text-foreground group-hover/owner:text-accent text-sm sm:text-base transition-colors">
                           @{postData.author.username}
                         </span>
                         {postData.channel && (
                           <span
                             className={clsx(
-                              "rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
+                              "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
                               postData.channel === "public"
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50"
-                                : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50",
+                                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400"
+                                : "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
                             )}
                           >
                             {postData.channel}
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="text-xs text-muted">
                         Uploaded {formatDate(postData.createdAt)}
                       </span>
                     </div>
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
-                    <Calendar className="h-4 w-4" />
+                  <div className="flex items-center gap-2 text-sm text-muted">
+                    <Calendar className="h-4 w-4" aria-hidden="true" />
                     {formatDate(postData.createdAt)}
                   </div>
                 )}
               </div>
 
               {/* Action Buttons */}
-              <div className="flex max-w-full items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+              <div className="flex max-w-full items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
                 <div className="shrink-0">
                   <LikeDislike postId={post.id} />
                 </div>
                 <m.button
+                  type="button"
                   whileTap={{ scale: 0.94 }}
                   onClick={requireAuth(() => setShowSaveModal(true))}
-                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent-soft"
+                  className="flex min-h-10 sm:min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs sm:text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
                 >
-                  <BookmarkPlus className="h-4 w-4 text-zinc-600 dark:text-zinc-300" />
+                  <BookmarkPlus className="h-4 w-4 text-muted" aria-hidden="true" />
                   Save
                 </m.button>
                 <div className="shrink-0">
@@ -227,11 +228,12 @@ export function WatchPageClient({
                 </div>
                 {canEdit && (
                   <m.button
+                    type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => setShowEditModal(true)}
-                    className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-accent-soft"
+                    className="flex min-h-10 sm:min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs sm:text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
                   >
-                    <Pencil className="h-4 w-4 text-zinc-600 dark:text-zinc-300" />
+                    <Pencil className="h-4 w-4 text-muted" aria-hidden="true" />
                     Edit
                   </m.button>
                 )}
@@ -239,42 +241,37 @@ export function WatchPageClient({
             </div>
 
             {/* Rich Video Description & Metadata Box */}
-            <div className="mt-4 rounded-xl border border-line bg-surface p-5">
+            <div className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
               {/* Metadata Highlights Bar */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 pb-3 border-b border-zinc-200/60 dark:border-zinc-800/60">
-                {/* Views */}
-                <div className="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100">
-                  <Eye className="h-4 w-4 text-blue-500" />
-                  <span>{formatViews(postData.views)}</span>
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs font-medium text-muted pb-3 border-b border-line">
+                <div className="flex items-center gap-1.5 text-foreground font-semibold">
+                  <Eye className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span className="tabular-nums">{formatViews(postData.views)}</span>
                 </div>
 
-                {/* Relative Time */}
-                <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">
+                <span className="text-muted text-xs" suppressHydrationWarning>
                   {getTimeAgo(postData.createdAt)}
                 </span>
 
-                {/* Category Pill */}
                 {postData.category && (
                   <Link
                     href={`/?category=${postData.category.slug}`}
-                    className="inline-flex min-h-8 items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-xs font-medium text-accent transition-opacity hover:opacity-80"
+                    className="inline-flex min-h-7 items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-xs font-medium text-accent transition-opacity hover:opacity-80"
                   >
-                    <Folder className="h-3 w-3" />
+                    <Folder className="h-3 w-3" aria-hidden="true" />
                     <span>{postData.category.name}</span>
                   </Link>
                 )}
 
-                {/* Video Quality Badge */}
                 {quality && (
-                  <span className="rounded-md bg-zinc-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 border border-zinc-300/60 dark:border-zinc-700/60">
+                  <span className="rounded-md border border-line bg-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground">
                     {quality.label}
                   </span>
                 )}
 
-                {/* Duration Badge */}
-                {currentVideo.duration ? (
-                  <div className="flex items-center gap-1 text-zinc-500 dark:text-zinc-400 text-[11px]">
-                    <Clock className="h-3 w-3" />
+                {currentVideo?.duration ? (
+                  <div className="flex items-center gap-1 text-muted text-xs tabular-nums">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{formatDuration(currentVideo.duration)}</span>
                   </div>
                 ) : null}
@@ -285,7 +282,7 @@ export function WatchPageClient({
                 <div className="mt-3">
                   <p
                     className={clsx(
-                      "whitespace-pre-wrap text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed transition-all",
+                      "whitespace-pre-wrap text-sm text-foreground/90 leading-relaxed transition-all",
                       !isDescExpanded && "line-clamp-3",
                     )}
                   >
@@ -293,8 +290,9 @@ export function WatchPageClient({
                   </p>
                   {postData.description.length > 180 && (
                     <button
+                      type="button"
                       onClick={() => setIsDescExpanded(!isDescExpanded)}
-                      className="mt-2 text-xs font-bold text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 cursor-pointer flex items-center gap-1"
+                      className="mt-2 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-accent hover:opacity-80 transition-opacity"
                     >
                       {isDescExpanded ? (
                         <>
@@ -309,19 +307,19 @@ export function WatchPageClient({
                   )}
                 </div>
               ) : (
-                <p className="mt-3 text-xs italic text-zinc-400 dark:text-zinc-500">
+                <p className="mt-3 text-xs italic text-muted">
                   No description provided.
                 </p>
               )}
 
               {/* Tags */}
               {tags.length > 0 && (
-                <div className="mt-3.5 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 flex flex-wrap gap-1.5">
+                <div className="mt-3.5 pt-3 border-t border-line flex flex-wrap gap-1.5">
                   {tags.map((tag) => (
                     <Link
                       key={tag.id}
                       href={`/?tags=${tag.slug}`}
-                      className="inline-flex min-h-9 items-center rounded-md border border-line bg-background px-2.5 text-xs font-medium text-muted transition-colors hover:text-foreground hover:border-muted"
+                      className="inline-flex min-h-8 items-center rounded-md border border-line bg-background px-2.5 text-xs font-medium text-muted transition-colors hover:text-foreground hover:border-muted"
                     >
                       #{tag.name}
                     </Link>
@@ -330,16 +328,18 @@ export function WatchPageClient({
               )}
 
               {/* Technical Specifications Accordion */}
-              <div className="mt-3.5 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
+              <div className="mt-3.5 pt-3 border-t border-line">
                 <button
+                  type="button"
+                  aria-expanded={showTechSpecs}
                   onClick={() => setShowTechSpecs(!showTechSpecs)}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer transition-colors"
+                  className="flex min-h-8 items-center gap-1.5 text-xs font-semibold text-muted hover:text-foreground transition-colors"
                 >
-                  <Info className="h-3.5 w-3.5 text-zinc-400" />
+                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Media details & specs</span>
                   <ChevronDown
                     className={clsx(
-                      "h-3 w-3 transition-transform duration-200",
+                      "h-3.5 w-3.5 transition-transform duration-200",
                       showTechSpecs && "rotate-180",
                     )}
                   />
@@ -353,18 +353,18 @@ export function WatchPageClient({
                       exit={{ opacity: 0, height: 0 }}
                       className="overflow-hidden pt-2.5"
                     >
-                      <div className="grid grid-cols-2 gap-2 text-xs rounded-xl bg-white/60 dark:bg-zinc-950/60 p-3 border border-zinc-200/50 dark:border-zinc-800/50">
+                      <div className="grid grid-cols-2 gap-3 text-xs rounded-lg bg-background p-3 border border-line">
                         <div>
-                          <p className="text-[10px] uppercase font-bold text-zinc-400">Resolution</p>
-                          <p className="font-semibold text-zinc-800 dark:text-zinc-200">
-                            {currentVideo.width && currentVideo.height
+                          <p className="text-[10px] uppercase font-semibold tracking-wider text-muted">Resolution</p>
+                          <p className="mt-0.5 font-semibold text-foreground tabular-nums">
+                            {currentVideo?.width && currentVideo?.height
                               ? `${currentVideo.width} × ${currentVideo.height}`
                               : "Adaptive HLS"}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] uppercase font-bold text-zinc-400">Visibility</p>
-                          <p className="font-semibold capitalize text-zinc-800 dark:text-zinc-200">
+                          <p className="text-[10px] uppercase font-semibold tracking-wider text-muted">Visibility</p>
+                          <p className="mt-0.5 font-semibold capitalize text-foreground">
                             {postData.channel || "Private"}
                           </p>
                         </div>
@@ -378,7 +378,7 @@ export function WatchPageClient({
 
           {images.length > 0 && (
             <div className="mt-8">
-              <h2 className="mb-3 text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+              <h2 className="mb-3 font-display text-lg font-semibold text-foreground">
                 Photos ({images.length})
               </h2>
               <PhotoGallery photos={images} />
@@ -388,17 +388,17 @@ export function WatchPageClient({
           <Comments postId={post.id} />
         </div>
 
-        <div className="space-y-4 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
+        <aside aria-label="Up next" className="space-y-3 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1 scrollbar-none">
+          <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
             Up next
           </h2>
-          <div className="flex flex-col gap-2.5 sm:gap-3">
+          <div className="flex flex-col gap-1">
             {recs.length > 0 ? (
               recs.map((rec) => (
                 <MediaListItem key={rec.id} post={rec} />
               ))
             ) : (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm text-muted py-4">
                 No recommendations found
               </p>
             )}
@@ -406,12 +406,12 @@ export function WatchPageClient({
             {hasNextPage && (
               <div ref={loadMoreRef} className="py-4 flex justify-center">
                 {isFetchingNextPage ? (
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-900 dark:border-zinc-700 dark:border-t-zinc-100" />
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent" />
                 ) : null}
               </div>
             )}
           </div>
-        </div>
+        </aside>
       </div>
 
       {showSaveModal && (
@@ -429,6 +429,7 @@ export function WatchPageClient({
               title: updated.title,
               description: updated.description,
               categoryId: updated.categoryId,
+              channel: updated.channel ?? prev.channel,
             }));
           }}
         />

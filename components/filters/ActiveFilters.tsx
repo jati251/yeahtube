@@ -22,19 +22,24 @@ export function ActiveFilters({
 
   if (!hasFilters) return null;
 
-  const badgeClass = "inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:text-zinc-200 transition-colors";
-  const closeBtnClass = "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors";
+  const badgeClass =
+    "inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface pl-2.5 pr-1.5 py-1 text-xs font-medium text-foreground";
+  const closeBtnClass =
+    "flex h-5 w-5 items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground transition-colors";
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2 animate-fade-in">
-      <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mr-1">
-        Active filters:
-      </span>
+      <span className="text-xs font-medium text-muted mr-0.5">Active:</span>
 
       {searchQuery && (
         <span className={badgeClass}>
-          Search: &ldquo;{searchQuery}&rdquo;
-          <button onClick={onRemoveSearch} className={closeBtnClass} aria-label="Remove search filter">
+          <span>&ldquo;{searchQuery}&rdquo;</span>
+          <button
+            type="button"
+            onClick={onRemoveSearch}
+            className={closeBtnClass}
+            aria-label="Remove search filter"
+          >
             <X className="h-3.5 w-3.5" />
           </button>
         </span>
@@ -42,8 +47,19 @@ export function ActiveFilters({
 
       {mediaType && (
         <span className={badgeClass}>
-          {mediaType === "image" ? "Images" : mediaType === "playlist" ? "Playlists" : "Videos"}
-          <button onClick={onRemoveMediaType} className={closeBtnClass} aria-label="Remove media type filter">
+          <span>
+            {mediaType === "image"
+              ? "Photos"
+              : mediaType === "playlist"
+              ? "Playlists"
+              : "Videos"}
+          </span>
+          <button
+            type="button"
+            onClick={onRemoveMediaType}
+            className={closeBtnClass}
+            aria-label="Remove media type filter"
+          >
             <X className="h-3.5 w-3.5" />
           </button>
         </span>
@@ -51,8 +67,13 @@ export function ActiveFilters({
 
       {category && (
         <span className={badgeClass}>
-          Category: {category}
-          <button onClick={onRemoveCategory} className={closeBtnClass} aria-label="Remove category filter">
+          <span>Category: {category}</span>
+          <button
+            type="button"
+            onClick={onRemoveCategory}
+            className={closeBtnClass}
+            aria-label="Remove category filter"
+          >
             <X className="h-3.5 w-3.5" />
           </button>
         </span>
@@ -60,20 +81,23 @@ export function ActiveFilters({
 
       {year && (
         <span className={badgeClass}>
-          Year: {year}
-          <button onClick={onRemoveYear} className={closeBtnClass} aria-label="Remove year filter">
+          <span>Year: {year}</span>
+          <button
+            type="button"
+            onClick={onRemoveYear}
+            className={closeBtnClass}
+            aria-label="Remove year filter"
+          >
             <X className="h-3.5 w-3.5" />
           </button>
         </span>
       )}
 
       {selectedTags.map((slug) => (
-        <span
-          key={slug}
-          className={badgeClass}
-        >
-          #{slug}
+        <span key={slug} className={badgeClass}>
+          <span>#{slug}</span>
           <button
+            type="button"
             onClick={() => onRemoveTag(slug)}
             className={closeBtnClass}
             aria-label={`Remove tag #${slug}`}
@@ -84,14 +108,15 @@ export function ActiveFilters({
       ))}
 
       {sort !== "newest" && (
-        <span className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/50 bg-zinc-50/50 px-2.5 py-1 text-xs font-medium text-zinc-500 dark:border-zinc-800/40 dark:bg-zinc-950/20 dark:text-zinc-400">
+        <span className="inline-flex items-center rounded-lg border border-line/70 bg-background px-2.5 py-1 text-xs font-medium text-muted">
           Sorted: {sort.replace("-", " ")}
         </span>
       )}
 
       <button
+        type="button"
         onClick={onClearAll}
-        className="rounded-xl px-2.5 py-1 text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950/20 transition-all"
+        className="rounded-lg px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400 transition-colors"
       >
         Clear all
       </button>

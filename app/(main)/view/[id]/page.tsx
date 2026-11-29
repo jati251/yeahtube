@@ -11,8 +11,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: RouteIdPageProps): Promise<Metadata> {
   const { id } = await params;
+  const postId = Number(id);
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return { title: "Post Not Found" };
+  }
   const user = await getCurrentUser();
-  const detail = await getPostDetail(Number(id), user);
+  const detail = await getPostDetail(postId, user);
 
   if (!detail || !detail.post) {
     return {
@@ -62,8 +66,12 @@ export async function generateMetadata({ params }: RouteIdPageProps): Promise<Me
 
 export default async function ViewPage({ params }: RouteIdPageProps) {
   const { id } = await params;
+  const postId = Number(id);
+  if (!Number.isInteger(postId) || postId <= 0) {
+    notFound();
+  }
   const user = await getCurrentUser();
-  const detail = await getPostDetail(Number(id), user);
+  const detail = await getPostDetail(postId, user);
 
   if (detail?.isPrivate && !user) {
     redirect(`/login?redirect=/view/${id}`);

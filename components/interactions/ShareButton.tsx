@@ -9,7 +9,7 @@ import { m } from "framer-motion";
 
 function XIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" {...props}>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" {...props}>
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
@@ -52,7 +52,6 @@ export function ShareButton({
   const handleShareClick = async () => {
     const finalUrl = getShareUrl();
 
-    // 1. Try Native Web Share API (mobile devices)
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
@@ -62,12 +61,10 @@ export function ShareButton({
         });
         return;
       } catch (err) {
-        // AbortError happens when user dismisses the native sheet; don't open modal in that case
         if ((err as Error)?.name === "AbortError") return;
       }
     }
 
-    // 2. Open desktop share modal
     setIsOpen(true);
   };
 
@@ -97,7 +94,8 @@ export function ShareButton({
     } catch {
       // fallback
     }
-    const iframeCode = `<iframe width="560" height="315" src="${embedSrc}" title="${title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    const safeTitle = title.replace(/"/g, "&quot;");
+    const iframeCode = `<iframe width="560" height="315" src="${embedSrc}" title="${safeTitle}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
     try {
       await navigator.clipboard.writeText(iframeCode);
       setCopiedEmbed(true);
@@ -117,19 +115,19 @@ export function ShareButton({
       name: "WhatsApp",
       icon: MessageCircle,
       href: `https://api.whatsapp.com/send?text=${encodedText}%20${encodedUrl}`,
-      color: "bg-emerald-500 hover:bg-emerald-600 text-white",
+      color: "bg-emerald-600 hover:bg-emerald-700 text-white",
     },
     {
-      name: "X (Twitter)",
+      name: "X",
       icon: XIcon,
       href: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,
-      color: "bg-black hover:bg-zinc-800 text-white dark:bg-zinc-800 dark:hover:bg-zinc-700",
+      color: "bg-foreground hover:opacity-90 text-background",
     },
     {
       name: "Telegram",
       icon: Send,
       href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
-      color: "bg-sky-500 hover:bg-sky-600 text-white",
+      color: "bg-sky-600 hover:bg-sky-700 text-white",
     },
   ];
 
@@ -137,35 +135,36 @@ export function ShareButton({
     <>
       {variant === "pill" && (
         <m.button
+          type="button"
           whileTap={{ scale: 0.94 }}
           onClick={handleShareClick}
           className={clsx(
-            "flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800/80 px-3.5 py-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700/50 transition-all hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer shadow-sm",
-            className
+            "flex min-h-10 sm:min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs sm:text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
+            className,
           )}
           title="Share"
         >
-          <Share2 className="h-4 w-4 text-zinc-600 dark:text-zinc-300" />
+          <Share2 className="h-4 w-4 text-muted" aria-hidden="true" />
           <span>Share</span>
         </m.button>
       )}
 
       {variant === "icon" && (
         <m.button
+          type="button"
           whileTap={{ scale: 0.9 }}
           onClick={handleShareClick}
           className={clsx(
-            "rounded-full p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer",
-            className
+            "flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-surface-hover hover:text-foreground transition-colors",
+            className,
           )}
           aria-label="Share"
           title="Share"
         >
-          <Share2 className="h-4 w-4" />
+          <Share2 className="h-4 w-4" aria-hidden="true" />
         </m.button>
       )}
 
-      {/* Desktop Share Modal */}
       {isOpen && (
         <Modal
           isOpen={isOpen}
@@ -173,13 +172,12 @@ export function ShareButton({
           title="Share"
           size="sm"
         >
-          <div className="space-y-5 pt-1">
-            {/* Social Share Badges */}
+          <div className="space-y-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
                 Share to social
               </p>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 {socialLinks.map((s) => {
                   const Icon = s.icon;
                   return (
@@ -189,33 +187,34 @@ export function ShareButton({
                       target="_blank"
                       rel="noopener noreferrer"
                       className={clsx(
-                        "flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-semibold shadow-sm transition-all active:scale-95",
-                        s.color
+                        "flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-all active:scale-95",
+                        s.color,
                       )}
                     >
-                      <Icon className="h-4 w-4" />
-                      <span>{s.name}</span>
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{s.name}</span>
                     </a>
                   );
                 })}
               </div>
             </div>
 
-            {/* Copy Link Section */}
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                 Page Link
               </p>
-              <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50/80 p-1.5 dark:border-zinc-800 dark:bg-zinc-900/80">
+              <div className="flex items-center gap-2 rounded-lg border border-line bg-background p-1.5">
                 <input
                   type="text"
                   readOnly
+                  aria-label="Share URL"
                   value={finalShareUrl}
-                  className="flex-1 bg-transparent px-2.5 text-xs text-zinc-700 dark:text-zinc-300 outline-none truncate"
+                  className="flex-1 min-w-0 bg-transparent px-2 text-xs text-foreground outline-none truncate"
                 />
                 <button
+                  type="button"
                   onClick={handleCopyLink}
-                  className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition-colors cursor-pointer shrink-0"
+                  className="flex min-h-9 items-center gap-1.5 rounded-md bg-accent px-3 text-xs font-semibold text-on-accent hover:opacity-90 transition-opacity shrink-0"
                 >
                   {copied ? (
                     <>
@@ -232,32 +231,30 @@ export function ShareButton({
               </div>
             </div>
 
-            {/* Start at timestamp option */}
             {currentTime !== undefined && currentTime > 1 && (
-              <label className="flex items-center gap-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
+              <label className="flex items-center gap-2.5 text-xs font-medium text-foreground cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={includeTimestamp}
                   onChange={(e) => setIncludeTimestamp(e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-950 cursor-pointer"
+                  className="h-4 w-4 rounded border-line accent-accent cursor-pointer"
                 />
                 <span>
                   Start at{" "}
-                  <strong className="font-bold text-zinc-900 dark:text-zinc-100">
-                    {Math.floor(currentTime / 60)}:{String(Math.floor(currentTime % 60)).padStart(2, "0")}
+                  <strong className="font-semibold tabular-nums">
+                    {Math.floor(currentTime / 60)}:
+                    {String(Math.floor(currentTime % 60)).padStart(2, "0")}
                   </strong>
                 </span>
               </label>
             )}
 
-            {/* Embed Snippet */}
-            <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                Want to embed on your website?
-              </span>
+            <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
+              <span className="text-xs text-muted">Embed on a website?</span>
               <button
+                type="button"
                 onClick={handleCopyEmbed}
-                className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-accent hover:bg-accent-soft transition-colors"
               >
                 <Code className="h-3.5 w-3.5" />
                 <span>{copiedEmbed ? "Copied Embed" : "Copy Embed Code"}</span>

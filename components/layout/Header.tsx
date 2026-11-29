@@ -4,13 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useAppStore } from "@/stores/appStore";
 import { SearchBar } from "./SearchBar";
 import { UserNav } from "./UserNav";
 import { HeaderProps } from "@/types";
-import { m, LayoutGroup } from "framer-motion";
+import { m, LayoutGroup, AnimatePresence } from "framer-motion";
 
 const MobileDrawer = dynamic(
   () => import("./MobileDrawer").then((mod) => mod.MobileDrawer),
@@ -33,6 +33,7 @@ const DESKTOP_NAV_ITEMS = [
 export function Header({ username, isAdmin, categories = [] }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
 
   if (pathname === "/shorts") {
@@ -41,18 +42,17 @@ export function Header({ username, isAdmin, categories = [] }: HeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 glass-header">
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center gap-3 px-4 sm:h-[72px] sm:px-6 lg:gap-8 lg:px-10">
+      <header className="sticky top-0 z-40 glass-header pt-[env(safe-area-inset-top,0px)]">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-3 sm:h-[68px] sm:gap-4 sm:px-6 lg:gap-7 lg:px-10">
           {/* Mobile menu button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="flex h-10 items-center gap-1.5 rounded-md px-2 text-muted hover:bg-surface hover:text-foreground active:scale-95 lg:hidden transition-all"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface hover:text-foreground active:scale-95 lg:hidden transition-all"
             aria-label="Open menu"
             aria-expanded={mobileMenuOpen}
           >
-            <Menu className="h-5 w-5" />
-            <span className="text-xs sm:hidden">Menu</span>
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
 
           {/* Logo */}
@@ -67,11 +67,11 @@ export function Header({ username, isAdmin, categories = [] }: HeaderProps) {
             className="flex shrink-0 items-center"
             aria-label="YeahTube home"
           >
-            <BrandLogo size="md" iconOnlyOnMobile />
+            <BrandLogo size="md" />
           </Link>
 
           <LayoutGroup id="desktop-navigation">
-            <nav aria-label="Main navigation" className="hidden h-full items-center gap-6 xl:flex">
+            <nav aria-label="Main navigation" className="hidden h-full items-center gap-5 lg:flex xl:gap-6">
               {DESKTOP_NAV_ITEMS.map((item) => {
                 const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
@@ -97,21 +97,26 @@ export function Header({ username, isAdmin, categories = [] }: HeaderProps) {
             </nav>
           </LayoutGroup>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={mobileMenuOpen}
-            className="hidden h-10 items-center gap-2 rounded-md px-2.5 text-sm text-muted hover:bg-surface hover:text-foreground lg:flex xl:hidden transition-colors"
-          >
-            <Menu className="h-4 w-4" /> Menu
-          </button>
-
-          {/* Search bar (Desktop) */}
+          {/* Search bar (Desktop & Tablet) */}
           <SearchBar />
 
           {/* User Nav & Actions */}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+            {/* Mobile Search Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((prev) => !prev)}
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-surface hover:text-foreground active:scale-95 sm:hidden transition-all"
+              aria-label={mobileSearchOpen ? "Close search" : "Open search"}
+              aria-expanded={mobileSearchOpen}
+            >
+              {mobileSearchOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Search className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+
             <UserNav
               username={username}
               isAdmin={isAdmin}
@@ -120,8 +125,22 @@ export function Header({ username, isAdmin, categories = [] }: HeaderProps) {
           </div>
         </div>
 
-        {/* Mobile Search Bar */}
-        <SearchBar isMobile />
+        {/* Expandable Mobile Search Bar */}
+        <AnimatePresence initial={false}>
+          {mobileSearchOpen && (
+            <m.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="overflow-hidden border-t border-line/60 sm:hidden"
+            >
+              <div className="px-3 py-2.5">
+                <SearchBar isMobile />
+              </div>
+            </m.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Mobile Navigation Drawer (lazy loaded on demand) */}

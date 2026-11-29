@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Film, ListVideo, Heart, Calendar, Plus, ShieldCheck, Sparkles } from "lucide-react";
+import { Film, ListVideo, Heart, Calendar, Plus, ShieldCheck } from "lucide-react";
 import { MediaCard } from "@/components/media/MediaCard";
 import { PlaylistCard } from "@/components/media/PlaylistCard";
 import { CreatePlaylistModal } from "@/components/media/CreatePlaylistModal";
@@ -10,6 +10,7 @@ import { UserProfileData } from "@/lib/queries/users";
 import { clsx } from "clsx";
 import { formatDate } from "@/utils";
 import { api } from "@/lib/api-client";
+import { useToast } from "@/components/ui/Toast";
 
 interface UserPageClientProps {
   profile: UserProfileData;
@@ -34,6 +35,7 @@ export function UserPageClient({
   initialLikedVideos,
   initialLikedTotal,
 }: UserPageClientProps) {
+  const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<TabType>("uploads");
 
   const [uploads, setUploads] = useState<PostItem[]>(initialUploads);
@@ -53,98 +55,87 @@ export function UserPageClient({
     setPlaylists((prev) => [newPlaylist, ...prev]);
   };
 
-  // Load more uploads
   const handleLoadMoreUploads = async () => {
     if (loadingUploads) return;
     setLoadingUploads(true);
     try {
       const nextPage = uploadsPage + 1;
       const res = await api.get<{ posts: PostItem[]; total: number }>(
-        `/api/user/${profile.username}?tab=uploads&page=${nextPage}&limit=30`
+        `/api/user/${encodeURIComponent(profile.username)}?tab=uploads&page=${nextPage}&limit=30`,
       );
       if (res.posts.length > 0) {
         setUploads((prev) => [...prev, ...res.posts]);
         setUploadsPage(nextPage);
         setUploadsTotal(res.total);
       }
-    } catch (err) {
-      console.error("Failed to load more uploads:", err);
+    } catch {
+      addToast("error", "Failed to load more uploads");
     } finally {
       setLoadingUploads(false);
     }
   };
 
-  // Load more liked
   const handleLoadMoreLiked = async () => {
     if (loadingLiked) return;
     setLoadingLiked(true);
     try {
       const nextPage = likedPage + 1;
       const res = await api.get<{ posts: PostItem[]; total: number }>(
-        `/api/user/${profile.username}?tab=liked&page=${nextPage}&limit=30`
+        `/api/user/${encodeURIComponent(profile.username)}?tab=liked&page=${nextPage}&limit=30`,
       );
       if (res.posts.length > 0) {
         setLikedVideos((prev) => [...prev, ...res.posts]);
         setLikedPage(nextPage);
         setLikedTotal(res.total);
       }
-    } catch (err) {
-      console.error("Failed to load more liked videos:", err);
+    } catch {
+      addToast("error", "Failed to load more liked videos");
     } finally {
       setLoadingLiked(false);
     }
   };
 
   return (
-    <div className="min-h-screen">
-      {/* Profile Header Banner */}
-      <div className="relative border-b border-zinc-200/80 bg-gradient-to-b from-zinc-100 to-white pt-8 pb-6 dark:border-zinc-800 dark:from-zinc-900/60 dark:to-zinc-950">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+    <div className="min-h-dvh">
+      {/* Profile Header */}
+      <div className="border-b border-line bg-surface/60 pt-6 pb-0 sm:pt-8">
+        <div className="mx-auto max-w-[1440px] px-3.5 sm:px-6 lg:px-10">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
             {/* Avatar */}
-            <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-2xl sm:text-3xl font-extrabold text-white shadow-xl ring-4 ring-white dark:ring-zinc-900">
+            <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl border border-line bg-accent-soft text-2xl sm:text-3xl font-bold text-accent">
               {profile.username.charAt(0).toUpperCase()}
-              {isOwner && (
-                <div
-                  className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-white dark:ring-zinc-900 shadow-sm"
-                  title="Your Channel"
-                >
-                  <Sparkles className="h-4 w-4" />
-                </div>
-              )}
             </div>
 
             {/* Profile Details */}
             <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 truncate">
-                  {profile.username}
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate">
+                  @{profile.username}
                 </h1>
                 {isOwner && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
-                    <Sparkles className="h-3 w-3" />
+                  <span className="inline-flex items-center rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
                     You
                   </span>
                 )}
                 {viewerIsAdmin && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60">
-                    <ShieldCheck className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                    <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                     Admin
                   </span>
                 )}
               </div>
 
-              <div className="mt-2 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Calendar className="h-4 w-4 text-zinc-400" />
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   Joined {formatDate(profile.createdAt)}
                 </span>
-                <span>•</span>
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                <span aria-hidden="true">·</span>
+                <span className="font-medium text-foreground tabular-nums">
                   {profile.uploadCount} {profile.uploadCount === 1 ? "video" : "videos"}
                 </span>
-                <span>•</span>
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                <span aria-hidden="true">·</span>
+                <span className="font-medium text-foreground tabular-nums">
                   {profile.playlistCount} {profile.playlistCount === 1 ? "playlist" : "playlists"}
                 </span>
               </div>
@@ -152,81 +143,58 @@ export function UserPageClient({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="mt-6 sm:mt-8 flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
-            <button
-              onClick={() => setActiveTab("uploads")}
-              className={clsx(
-                "flex shrink-0 items-center gap-1.5 sm:gap-2 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap",
-                activeTab === "uploads"
-                  ? "bg-zinc-900 text-white shadow-md dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-850"
-              )}
-            >
-              <Film className="h-4 w-4 shrink-0" />
-              <span>Videos</span>
-              <span className={clsx(
-                "ml-0.5 sm:ml-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold shrink-0",
-                activeTab === "uploads"
-                  ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900"
-                  : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-              )}>
-                {uploadsTotal}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("playlists")}
-              className={clsx(
-                "flex shrink-0 items-center gap-1.5 sm:gap-2 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap",
-                activeTab === "playlists"
-                  ? "bg-zinc-900 text-white shadow-md dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-850"
-              )}
-            >
-              <ListVideo className="h-4 w-4 shrink-0" />
-              <span>Playlists</span>
-              <span className={clsx(
-                "ml-0.5 sm:ml-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold shrink-0",
-                activeTab === "playlists"
-                  ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900"
-                  : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-              )}>
-                {playlists.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("liked")}
-              className={clsx(
-                "flex shrink-0 items-center gap-1.5 sm:gap-2 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap",
-                activeTab === "liked"
-                  ? "bg-zinc-900 text-white shadow-md dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-850"
-              )}
-            >
-              <Heart className="h-4 w-4 shrink-0" />
-              <span>Liked<span className="hidden sm:inline"> Videos</span></span>
-              <span className={clsx(
-                "ml-0.5 sm:ml-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold shrink-0",
-                activeTab === "liked"
-                  ? "bg-white/20 text-white dark:bg-zinc-900/20 dark:text-zinc-900"
-                  : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-              )}>
-                {likedTotal}
-              </span>
-            </button>
+          <div
+            role="tablist"
+            aria-label="Channel sections"
+            className="mt-6 flex items-center gap-5 sm:gap-7 overflow-x-auto scrollbar-none"
+          >
+            {(
+              [
+                { id: "uploads", label: "Videos", count: uploadsTotal, Icon: Film },
+                { id: "playlists", label: "Playlists", count: playlists.length, Icon: ListVideo },
+                { id: "liked", label: "Liked", count: likedTotal, Icon: Heart },
+              ] as const
+            ).map(({ id, label, count, Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(id)}
+                  className={clsx(
+                    "relative flex min-h-11 shrink-0 items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap",
+                    active ? "text-foreground font-semibold" : "text-muted hover:text-foreground",
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                  <span
+                    className={clsx(
+                      "rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+                      active ? "bg-accent-soft text-accent" : "bg-background text-muted",
+                    )}
+                  >
+                    {count}
+                  </span>
+                  {active && (
+                    <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Main Tab Content */}
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Tab 1: Uploaded Videos */}
+      <div className="mx-auto max-w-[1440px] px-3.5 py-6 sm:px-6 sm:py-8 lg:px-10">
         {activeTab === "uploads" && (
           <div>
             {uploads.length > 0 ? (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
                   {uploads.map((post) => (
                     <MediaCard key={post.id} post={post} />
                   ))}
@@ -235,24 +203,27 @@ export function UserPageClient({
                 {uploads.length < uploadsTotal && (
                   <div className="mt-8 flex justify-center">
                     <button
+                      type="button"
                       onClick={handleLoadMoreUploads}
                       disabled={loadingUploads}
-                      className="rounded-2xl border border-zinc-200/80 bg-white px-6 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="min-h-11 rounded-lg border border-line bg-surface px-6 text-sm font-medium text-foreground hover:bg-surface-hover transition-colors disabled:opacity-50"
                     >
-                      {loadingUploads ? "Loading..." : "Load More Videos"}
+                      {loadingUploads ? "Loading…" : "Load More Videos"}
                     </button>
                   </div>
                 )}
               </>
             ) : (
-              <div className="flex h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-200 dark:border-zinc-800 p-8 text-center">
-                <Film className="mb-3 h-12 w-12 text-zinc-300 dark:text-zinc-700" />
-                <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 px-4 py-16 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                  <Film className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <h2 className="font-display text-base font-semibold text-foreground">
                   No videos uploaded yet
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm text-zinc-500 max-w-sm">
+                </h2>
+                <p className="mt-1 max-w-sm text-xs sm:text-sm text-muted">
                   {isOwner
-                    ? "You haven't uploaded any videos yet. Click upload to get started!"
+                    ? "You haven't uploaded any videos yet. Click Upload to get started."
                     : `@${profile.username} hasn't uploaded any public videos yet.`}
                 </p>
               </div>
@@ -260,52 +231,55 @@ export function UserPageClient({
           </div>
         )}
 
-        {/* Tab 2: Playlists */}
         {activeTab === "playlists" && (
           <div>
             {isOwner && (
-              <div className="mb-6 flex items-center justify-between">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-50">
+                  <h2 className="font-display text-base sm:text-lg font-semibold text-foreground">
                     Your Playlists
-                  </h3>
-                  <p className="text-xs text-zinc-500">
-                    Manage and organize your personal and shared video collections.
+                  </h2>
+                  <p className="text-xs text-muted">
+                    Manage your personal and shared collections.
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowCreatePlaylistModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-semibold text-on-accent hover:opacity-90 active:scale-95 transition-all"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                   New Playlist
                 </button>
               </div>
             )}
 
             {playlists.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
                 {playlists.map((pl) => (
                   <PlaylistCard key={pl.id} playlist={pl} />
                 ))}
               </div>
             ) : (
-              <div className="flex h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-200 dark:border-zinc-800 p-8 text-center">
-                <ListVideo className="mb-3 h-12 w-12 text-zinc-300 dark:text-zinc-700" />
-                <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
-                  No playlists created yet
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm text-zinc-500 max-w-sm">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 px-4 py-16 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                  <ListVideo className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <h2 className="font-display text-base font-semibold text-foreground">
+                  No playlists yet
+                </h2>
+                <p className="mt-1 max-w-sm text-xs sm:text-sm text-muted">
                   {isOwner
-                    ? "You haven't created any playlists yet. Organize your favorite videos into playlists!"
+                    ? "Organize your favorite videos into playlists."
                     : `@${profile.username} doesn't have any public playlists.`}
                 </p>
                 {isOwner && (
                   <button
+                    type="button"
                     onClick={() => setShowCreatePlaylistModal(true)}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 shadow-md shadow-blue-500/20 transition-all cursor-pointer"
+                    className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-4 text-xs font-semibold text-on-accent hover:opacity-90 transition-opacity"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                     Create Playlist
                   </button>
                 )}
@@ -314,12 +288,11 @@ export function UserPageClient({
           </div>
         )}
 
-        {/* Tab 3: Liked Videos */}
         {activeTab === "liked" && (
           <div>
             {likedVideos.length > 0 ? (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
                   {likedVideos.map((post) => (
                     <MediaCard key={post.id} post={post} />
                   ))}
@@ -328,24 +301,27 @@ export function UserPageClient({
                 {likedVideos.length < likedTotal && (
                   <div className="mt-8 flex justify-center">
                     <button
+                      type="button"
                       onClick={handleLoadMoreLiked}
                       disabled={loadingLiked}
-                      className="rounded-2xl border border-zinc-200/80 bg-white px-6 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="min-h-11 rounded-lg border border-line bg-surface px-6 text-sm font-medium text-foreground hover:bg-surface-hover transition-colors disabled:opacity-50"
                     >
-                      {loadingLiked ? "Loading..." : "Load More Liked Videos"}
+                      {loadingLiked ? "Loading…" : "Load More Liked Videos"}
                     </button>
                   </div>
                 )}
               </>
             ) : (
-              <div className="flex h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-200 dark:border-zinc-800 p-8 text-center">
-                <Heart className="mb-3 h-12 w-12 text-zinc-300 dark:text-zinc-700" />
-                <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 px-4 py-16 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                  <Heart className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <h2 className="font-display text-base font-semibold text-foreground">
                   No liked videos
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm text-zinc-500 max-w-sm">
+                </h2>
+                <p className="mt-1 max-w-sm text-xs sm:text-sm text-muted">
                   {isOwner
-                    ? "Videos you like will appear here for easy access."
+                    ? "Videos you like will appear here for quick access."
                     : `@${profile.username} hasn't liked any public videos yet.`}
                 </p>
               </div>
@@ -354,7 +330,6 @@ export function UserPageClient({
         )}
       </div>
 
-      {/* Create Playlist Modal */}
       {isOwner && (
         <CreatePlaylistModal
           isOpen={showCreatePlaylistModal}

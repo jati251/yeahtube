@@ -4,7 +4,6 @@ import React from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { clsx } from "clsx";
 import { PaginationControlsProps } from "@/types";
-import { m } from "framer-motion";
 
 function buildPages(page: number, totalPages: number, maxVisible: number): (number | "ellipsis")[] {
   if (totalPages <= maxVisible) {
@@ -44,16 +43,21 @@ function renderPages(
 ) {
   return pgs.map((p, i) =>
     p === "ellipsis" ? (
-      <span key={`e-${i}`} className="w-6 sm:w-9 text-center text-xs sm:text-sm text-zinc-400 dark:text-zinc-500 select-none">
+      <span
+        key={`e-${i}`}
+        aria-hidden="true"
+        className="w-6 text-center text-xs text-muted select-none"
+      >
         …
       </span>
     ) : (
-      <m.button
+      <button
         key={`p-${p}`}
+        type="button"
         onClick={() => onPage?.(p)}
         disabled={loading}
-        whileTap={!loading ? { scale: 0.9 } : undefined}
-        whileHover={!loading && p !== page ? { scale: 1.08 } : undefined}
+        aria-label={`Page ${p}`}
+        aria-current={p === page ? "page" : undefined}
         className={clsx(
           baseClass,
           p === page ? activeClass : inactiveClass,
@@ -61,7 +65,7 @@ function renderPages(
         )}
       >
         {p}
-      </m.button>
+      </button>
     ),
   );
 }
@@ -84,179 +88,149 @@ export const PaginationControls = React.memo(function PaginationControls({
   const isFirst = page <= 1;
   const isLast = page >= totalPages;
 
-  const mobilePages = buildPages(page, totalPages, compact ? 5 : 9);
-  const desktopPages = buildPages(page, totalPages, compact ? 11 : 25);
+  const mobilePages = buildPages(page, totalPages, 5);
+  const desktopPages = buildPages(page, totalPages, compact ? 5 : 7);
 
   const btn =
-    "inline-flex items-center justify-center rounded-lg border text-sm font-medium transition-colors disabled:cursor-not-allowed cursor-pointer";
+    "inline-flex items-center justify-center rounded-lg border text-xs font-medium transition-colors disabled:cursor-not-allowed active:scale-95";
   const inact =
-    "border-zinc-200/80 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800/80 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 shadow-sm";
+    "border-line bg-surface text-foreground hover:bg-surface-hover hover:border-muted";
   const dis =
-    "cursor-not-allowed border-zinc-100 bg-zinc-50/50 text-zinc-300 dark:border-zinc-800/50 dark:bg-zinc-950/20 dark:text-zinc-600";
+    "border-line/60 bg-background text-muted/40";
 
-  const pgBase = "inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors cursor-pointer";
-  const pgAct = "border border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 font-bold shadow-sm";
-  const pgInact = "border border-transparent text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900";
+  const pgBase =
+    "inline-flex items-center justify-center rounded-lg text-xs font-medium tabular-nums transition-colors active:scale-95";
+  const pgAct =
+    "border border-accent bg-accent text-on-accent font-semibold";
+  const pgInact =
+    "border border-transparent text-muted hover:bg-surface hover:text-foreground";
 
   if (compact) {
     return (
-      <div className={clsx("flex max-w-full items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none", className)}>
-        <m.button
-          whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
-          onClick={onFirst}
-          disabled={isFirst || loading}
-          className={clsx(btn, "h-8 w-8 text-xs", isFirst || loading ? dis : inact)}
-          aria-label="First page"
-          title="First page"
-        >
-          <ChevronsLeft className="h-3.5 w-3.5" />
-        </m.button>
-        <m.button
-          whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
+      <nav
+        aria-label="Pagination"
+        className={clsx("flex max-w-full items-center gap-1 overflow-x-auto scrollbar-none", className)}
+      >
+        <button
+          type="button"
           onClick={onPrev}
           disabled={isFirst || loading}
-          className={clsx(btn, "h-8 w-8 text-xs", isFirst || loading ? dis : inact)}
+          className={clsx(btn, "h-9 w-9", isFirst || loading ? dis : inact)}
           aria-label="Previous page"
-          title="Previous page"
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
-        </m.button>
+          <ChevronLeft className="h-4 w-4" />
+        </button>
 
-        {/* Mobile Numbers */}
-        <div className="flex items-center gap-1 sm:hidden">
-          {renderPages(mobilePages, page, loading, onPage, clsx(pgBase, "h-8 w-8 text-xs"), pgAct, pgInact)}
-        </div>
+        <span className="px-2 text-xs font-medium tabular-nums text-muted sm:hidden">
+          {page} / {totalPages}
+        </span>
 
-        {/* Desktop Numbers */}
         <div className="hidden sm:flex items-center gap-1">
-          {renderPages(desktopPages, page, loading, onPage, clsx(pgBase, "h-8 w-8 text-xs"), pgAct, pgInact)}
+          {renderPages(desktopPages, page, loading, onPage, clsx(pgBase, "h-9 min-w-9 px-2"), pgAct, pgInact)}
         </div>
 
-        <m.button
-          whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
+        <button
+          type="button"
           onClick={onNext}
           disabled={isLast || loading}
-          className={clsx(btn, "h-8 w-8 text-xs", isLast || loading ? dis : inact)}
+          className={clsx(btn, "h-9 w-9", isLast || loading ? dis : inact)}
           aria-label="Next page"
-          title="Next page"
         >
-          <ChevronRight className="h-3.5 w-3.5" />
-        </m.button>
-        <m.button
-          whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
-          onClick={onLast}
-          disabled={isLast || loading}
-          className={clsx(btn, "h-8 w-8 text-xs", isLast || loading ? dis : inact)}
-          aria-label="Last page"
-          title="Last page"
-        >
-          <ChevronsRight className="h-3.5 w-3.5" />
-        </m.button>
-      </div>
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </nav>
     );
   }
 
   return (
-    <div className={clsx("my-6 flex flex-col items-center gap-2", className)}>
-      <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+    <nav aria-label="Pagination" className={clsx("my-8 flex flex-col items-center gap-2.5", className)}>
+      <p className="text-xs font-medium tabular-nums text-muted">
         Page {page} of {totalPages}
       </p>
 
       {/* Mobile */}
-      <div className="flex flex-wrap justify-center items-center gap-1 sm:hidden">
-        <m.button
-          whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
+      <div className="flex flex-wrap justify-center items-center gap-1.5 sm:hidden">
+        <button
+          type="button"
           onClick={onFirst}
           disabled={isFirst || loading}
-          className={clsx(btn, "h-8 w-8", isFirst || loading ? dis : inact)}
+          className={clsx(btn, "h-10 w-10", isFirst || loading ? dis : inact)}
           aria-label="First page"
         >
           <ChevronsLeft className="h-4 w-4" />
-        </m.button>
-        <m.button
-          whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
+        </button>
+        <button
+          type="button"
           onClick={onPrev}
           disabled={isFirst || loading}
-          className={clsx(btn, "h-8 w-8", isFirst || loading ? dis : inact)}
+          className={clsx(btn, "h-10 w-10", isFirst || loading ? dis : inact)}
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
-        </m.button>
-        {renderPages(mobilePages, page, loading, onPage, clsx(pgBase, "h-8 w-8 text-xs"), pgAct, pgInact)}
-        <m.button
-          whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
+        </button>
+        {renderPages(mobilePages, page, loading, onPage, clsx(pgBase, "h-10 min-w-10 px-2"), pgAct, pgInact)}
+        <button
+          type="button"
           onClick={onNext}
           disabled={isLast || loading}
-          className={clsx(btn, "h-8 w-8", isLast || loading ? dis : inact)}
+          className={clsx(btn, "h-10 w-10", isLast || loading ? dis : inact)}
           aria-label="Next page"
         >
           <ChevronRight className="h-4 w-4" />
-        </m.button>
-        <m.button
-          whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
+        </button>
+        <button
+          type="button"
           onClick={onLast}
           disabled={isLast || loading}
-          className={clsx(btn, "h-8 w-8", isLast || loading ? dis : inact)}
+          className={clsx(btn, "h-10 w-10", isLast || loading ? dis : inact)}
           aria-label="Last page"
         >
           <ChevronsRight className="h-4 w-4" />
-        </m.button>
+        </button>
       </div>
 
       {/* Desktop */}
       <div className="hidden sm:flex flex-wrap justify-center items-center gap-1.5">
-        <m.button
-          whileTap={!isFirst && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isFirst && !loading ? { scale: 1.08 } : undefined}
+        <button
+          type="button"
           onClick={onFirst}
           disabled={isFirst || loading}
           className={clsx(btn, "h-9 w-9", isFirst || loading ? dis : inact)}
           aria-label="First page"
         >
           <ChevronsLeft className="h-4 w-4" />
-        </m.button>
-        <m.button
-          whileTap={!isFirst && !loading ? { scale: 0.92 } : undefined}
-          whileHover={!isFirst && !loading ? { scale: 1.05 } : undefined}
+        </button>
+        <button
+          type="button"
           onClick={onPrev}
           disabled={isFirst || loading}
-          className={clsx(btn, "h-9 w-auto px-3 gap-1", isFirst || loading ? dis : inact)}
+          className={clsx(btn, "h-9 px-3 gap-1", isFirst || loading ? dis : inact)}
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
           <span>Prev</span>
-        </m.button>
-        {renderPages(desktopPages, page, loading, onPage, clsx(pgBase, "h-9 w-9 text-sm"), pgAct, pgInact)}
-        <m.button
-          whileTap={!isLast && !loading ? { scale: 0.92 } : undefined}
-          whileHover={!isLast && !loading ? { scale: 1.05 } : undefined}
+        </button>
+        {renderPages(desktopPages, page, loading, onPage, clsx(pgBase, "h-9 min-w-9 px-2.5 text-sm"), pgAct, pgInact)}
+        <button
+          type="button"
           onClick={onNext}
           disabled={isLast || loading}
-          className={clsx(btn, "h-9 w-auto px-3 gap-1", isLast || loading ? dis : inact)}
+          className={clsx(btn, "h-9 px-3 gap-1", isLast || loading ? dis : inact)}
           aria-label="Next page"
         >
           <span>Next</span>
           <ChevronRight className="h-4 w-4" />
-        </m.button>
-        <m.button
-          whileTap={!isLast && !loading ? { scale: 0.9 } : undefined}
-          whileHover={!isLast && !loading ? { scale: 1.08 } : undefined}
+        </button>
+        <button
+          type="button"
           onClick={onLast}
           disabled={isLast || loading}
           className={clsx(btn, "h-9 w-9", isLast || loading ? dis : inact)}
           aria-label="Last page"
         >
           <ChevronsRight className="h-4 w-4" />
-        </m.button>
+        </button>
       </div>
-    </div>
+    </nav>
   );
 });

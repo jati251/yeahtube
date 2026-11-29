@@ -53,8 +53,6 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
     setSearchQuery("");
     useAppStore.getState().setFeedSearchQuery("");
     setShowDropdown(false);
-    // Only navigate if we're not on the home page;
-    // on home, syncUrl in FeedClient will handle the URL update
     if (pathname !== "/") {
       router.push("/");
     }
@@ -68,11 +66,8 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
     const trimmed = searchQuery.trim();
     useAppStore.getState().setFeedSearchQuery(trimmed);
 
-    // Only use router.push when navigating from a different page to home.
-    // On the home page, Zustand drives the data fetch and syncUrl handles
-    // the URL — avoids race condition between router.push and replaceState.
     if (pathname !== "/") {
-      router.push("/");
+      router.push(trimmed ? `/?q=${encodeURIComponent(trimmed)}` : "/");
     }
   };
 
@@ -116,16 +111,17 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
       onSubmit={handleSearch}
       className={
         isMobile
-          ? "block px-4 pb-3 sm:hidden"
-          : "hidden min-w-0 flex-1 max-w-sm ml-auto sm:block"
+          ? "block w-full"
+          : "hidden min-w-0 flex-1 max-w-md ml-auto sm:block"
       }
     >
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-          <Search className="h-4 w-4 text-muted" />
+          <Search className="h-4 w-4 text-muted" aria-hidden="true" />
         </div>
         <input
-          type="text"
+          type="search"
+          autoFocus={isMobile}
           value={searchQuery}
           onChange={(e) => {
             handleSearchChange(e.target.value);
@@ -147,8 +143,8 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
           aria-activedescendant={
             selectedIndex >= 0 ? `${listboxId}-item-${selectedIndex}` : undefined
           }
-          placeholder="Search media..."
-          className="min-h-11 w-full rounded-md border border-line bg-surface py-2.5 pl-10 pr-11 text-[13px] text-foreground placeholder:text-muted focus:border-muted transition-colors"
+          placeholder="Search videos, photos, playlists…"
+          className="min-h-10 sm:min-h-11 w-full rounded-lg border border-line bg-surface py-2 pl-10 pr-10 text-sm text-foreground placeholder:text-muted focus:border-accent transition-colors [&::-webkit-search-cancel-button]:hidden"
         />
 
         {/* Clear Button (X) */}
@@ -156,7 +152,7 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
           <button
             type="button"
             onClick={handleClear}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted hover:text-foreground transition-colors"
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted hover:text-foreground transition-colors"
             aria-label="Clear search"
           >
             <X className="h-4 w-4" />
@@ -173,7 +169,7 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
               exit={{ opacity: 0, scale: 0.98, y: -4 }}
               transition={{ duration: 0.14 }}
               onMouseDown={(e) => e.preventDefault()}
-              className="absolute top-full mt-2 w-full rounded-xl border border-line bg-surface py-1.5 shadow-2xl z-50 overflow-hidden"
+              className="absolute top-full mt-2 w-full max-h-[60dvh] overflow-y-auto rounded-xl border border-line bg-surface py-1.5 shadow-2xl z-50"
             >
               {searchResults.map((result, index) => {
                 const isPlaylist = result.type === "playlist";
@@ -196,19 +192,19 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
                     }}
                     onMouseEnter={() => setSelectedIndex(index)}
                     className={clsx(
-                      "flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm transition-colors",
+                      "flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm transition-colors",
                       isSelected
                         ? "bg-accent-soft text-accent font-medium"
-                        : "text-foreground hover:bg-background",
+                        : "text-foreground hover:bg-surface-hover",
                     )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {isPlaylist ? (
-                        <ListMusic className="h-4 w-4 text-accent shrink-0" />
+                        <ListMusic className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
                       ) : result.mediaType === "image" ? (
-                        <ImageIcon className="h-4 w-4 text-emerald-500 shrink-0" />
+                        <ImageIcon className="h-4 w-4 text-emerald-500 shrink-0" aria-hidden="true" />
                       ) : (
-                        <Film className="h-4 w-4 text-accent shrink-0" />
+                        <Film className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
                       )}
                       <span className="truncate">{result.title}</span>
                     </div>
