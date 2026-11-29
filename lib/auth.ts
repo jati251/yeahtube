@@ -178,13 +178,34 @@ import { cache } from "react";
 
 export const getCurrentUser = cache(async function getCurrentUser(): Promise<CurrentUser | null> {
   const session = await getSession();
-  if (!session) return null;
+  if (!session || !Number.isInteger(session.sub) || session.sub <= 0) return null;
 
-  return {
-    id: session.sub,
-    username: session.username,
-    isAdmin: session.isAdmin,
-  };
+  try {
+    const db = getDb();
+    const [dbUser] = await db
+      .select({
+        id: schema.users.id,
+        username: schema.users.username,
+        isAdmin: schema.users.isAdmin,
+        isWhitelisted: schema.users.isWhitelisted,
+      })
+      .from(schema.users)
+      .where(eq(schema.users.id, session.sub))
+      .limit(1);
+
+    // Immediately enforce whitelist/admin revocation from DB
+    if (!dbUser || !dbUser.isWhitelisted) {
+      return null;
+    }
+
+    return {
+      id: dbUser.id,
+      username: dbUser.username,
+      isAdmin: Boolean(dbUser.isAdmin),
+    };
+  } catch {
+    return null;
+  }
 });
 
 export async function requireAuth(): Promise<CurrentUser> {

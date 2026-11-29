@@ -14,11 +14,30 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const postId = parseInt(id, 10);
-    if (isNaN(postId)) return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    const postId = Number(id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
 
     const db = getDb();
-    
+    const [post] = await db
+      .select({ id: schema.posts.id, channel: schema.posts.channel, userId: schema.posts.userId })
+      .from(schema.posts)
+      .where(eq(schema.posts.id, postId))
+      .limit(1);
+
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    const user = await getCurrentUser();
+    if (post.channel === "private") {
+      if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      if (!user.isAdmin && user.id !== post.userId) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+    }
+
     // Get total likes and dislikes
     const statsResult = await db
       .select({
@@ -38,7 +57,6 @@ export async function GET(
 
     // Get current user status
     let userAction: "like" | "dislike" | null = null;
-    const user = await getCurrentUser();
     if (user) {
       const [userLike] = await db
         .select()
@@ -78,8 +96,10 @@ export async function POST(
     }
 
     const { id } = await params;
-    const postId = parseInt(id, 10);
-    if (isNaN(postId)) return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    const postId = Number(id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
 
     const body = await request.json();
     const action = body.action as "like" | "dislike" | "none";
@@ -88,6 +108,19 @@ export async function POST(
     }
 
     const db = getDb();
+
+    const [post] = await db
+      .select({ id: schema.posts.id, channel: schema.posts.channel, userId: schema.posts.userId })
+      .from(schema.posts)
+      .where(eq(schema.posts.id, postId))
+      .limit(1);
+
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+    if (post.channel === "private" && !user.isAdmin && user.id !== post.userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     // Check existing
     const [existing] = await db

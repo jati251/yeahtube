@@ -4,14 +4,11 @@ import { jwtVerify } from "jose";
 import { generateCsrfToken, CSRF_COOKIE_NAME } from "@/lib/csrf";
 
 export const config = {
-  matcher: ["/((?!api/upload|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: [
+    "/((?!api/upload|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|css|js|mjs|woff|woff2|ttf|map|txt|xml|json)$).*)",
+  ],
 };
 
-/**
- * Matches a pathname against a list of route patterns.
- * Patterns ending with `*` are treated as prefixes, otherwise exact match.
- * Examples: "/login" (exact), "/api/posts*" (matches /api/posts, /api/posts/123, etc.)
- */
 function matchesAny(pathname: string, patterns: string[]): boolean {
   return patterns.some((pattern) => {
     if (pattern.endsWith("*")) {
@@ -22,7 +19,6 @@ function matchesAny(pathname: string, patterns: string[]): boolean {
   });
 }
 
-// Routes accessible without authentication (any HTTP method)
 const PUBLIC_ROUTES = [
   "/login",
   "/api/auth/login",
@@ -38,7 +34,6 @@ const PUBLIC_ROUTES = [
   "/playlists/*",
 ];
 
-// API routes accessible via GET without authentication
 const PUBLIC_GET_API_ROUTES = [
   "/api/posts*",
   "/api/playlists*",
@@ -49,23 +44,13 @@ const PUBLIC_GET_API_ROUTES = [
   "/api/oembed*",
 ];
 
-/**
- * Checks if a pathname is publicly accessible without authentication.
- */
 function isPublicRoute(pathname: string, method: string): boolean {
   if (matchesAny(pathname, PUBLIC_ROUTES)) return true;
   if (method === "GET" && matchesAny(pathname, PUBLIC_GET_API_ROUTES)) return true;
-
-  // Public analytics and interaction trackers
   if (method === "POST" && /^\/api\/posts\/\d+\/(view|history)$/.test(pathname)) return true;
-
   return false;
 }
 
-/**
- * Finalizes the response by ensuring the double-submit CSRF cookie is present
- * and applying strict anti-caching headers for HTML pages (preventing CDN stale chunk errors).
- */
 function finalizeResponse(
   request: NextRequest,
   response: NextResponse,
@@ -76,14 +61,16 @@ function finalizeResponse(
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 7 * 24 * 60 * 60, // 7 days
+      maxAge: 7 * 24 * 60 * 60,
     });
   }
 
-  // Prevent CDNs/Cloudflare from caching HTML pages with outdated JS bundle hashes
   const { pathname } = request.nextUrl;
   if (!pathname.startsWith("/api/")) {
-    response.headers.set("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+    response.headers.set(
+      "Cache-Control",
+      "private, no-cache, no-store, max-age=0, must-revalidate",
+    );
   }
 
   return response;
@@ -93,17 +80,23 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const method = request.method;
 
-  // 1. Check if user is logged in
+  // Always strip client-supplied identity headers to prevent header spoofing
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete("x-user-id");
+  requestHeaders.delete("x-user-name");
+  requestHeaders.delete("x-user-admin");
+
+  // 1. Verify session JWT (fail closed if JWT_SECRET is missing)
   const sessionCookie = request.cookies.get("yeahtube_session");
   let sessionPayload: { sub: string; username: string; isAdmin: boolean } | null = null;
 
-  if (sessionCookie) {
+  if (sessionCookie && process.env.JWT_SECRET) {
     try {
-      const secret = new TextEncoder().encode(process.env.JWT_SECRET || "fallback-secret-key-change-in-production");
+      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
       const { payload } = await jwtVerify(sessionCookie.value, secret);
       sessionPayload = {
         sub: String(payload.sub),
-        username: payload.username as string,
+        username: String(payload.username ?? ""),
         isAdmin: Boolean(payload.isAdmin),
       };
     } catch {
@@ -116,13 +109,12 @@ export async function proxy(request: NextRequest) {
     if (sessionPayload) {
       return NextResponse.redirect(new URL("/", request.url));
     }
-    const response = NextResponse.next();
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
     return finalizeResponse(request, response);
   }
 
-  // 3. Allow public routes
+  // 3. Allow public routes (with sanitized headers)
   if (isPublicRoute(pathname, method)) {
-    const requestHeaders = new Headers(request.headers);
     if (sessionPayload) {
       requestHeaders.set("x-user-id", sessionPayload.sub);
       requestHeaders.set("x-user-name", sessionPayload.username);
@@ -146,14 +138,16 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
     if (!sessionPayload.isAdmin) {
       if (pathname.startsWith("/api/")) {
-        return NextResponse.json({ error: "Forbidden: Admin access required" }, { status: 403 });
+        return NextResponse.json(
+          { error: "Forbidden: Admin access required" },
+          { status: 403 },
+        );
       }
       return redirectToLogin(request);
     }
   }
 
-  // 6. Attach authenticated user headers for downstream Server Components & Handlers
-  const requestHeaders = new Headers(request.headers);
+  // 6. Attach verified user headers
   requestHeaders.set("x-user-id", sessionPayload.sub);
   requestHeaders.set("x-user-name", sessionPayload.username);
   requestHeaders.set("x-user-admin", String(sessionPayload.isAdmin));

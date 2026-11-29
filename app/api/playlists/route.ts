@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { eq, desc, sql, and, or } from "drizzle-orm";
+import { requireCsrf } from "@/lib/csrf";
 import { resolvePlaylistSampleThumbnails } from "@/lib/queries/playlists";
 
 export const dynamic = "force-dynamic";
@@ -107,11 +108,14 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const csrfError = requireCsrf(request);
+    if (csrfError) return csrfError;
+
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await request.json();
-    const name = body.name?.trim();
+    const name = typeof body.name === "string" ? body.name.trim() : "";
     const channel = body.channel === "public" ? "public" : "private";
     const isPublic = body.isPublic ? 1 : 0;
 

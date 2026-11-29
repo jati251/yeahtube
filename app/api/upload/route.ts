@@ -5,7 +5,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { getS3Client, getStorageConfig } from "@/lib/storage";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { validateExtension } from "@/lib/magic-bytes";
+import { validateExtension, validateMagicBytes } from "@/lib/magic-bytes";
+import { z } from "zod";
 import { requireCsrf } from "@/lib/csrf";
 import { enqueueTranscode } from "@/lib/transcode-queue";
 import { randomUUID } from "crypto";
@@ -136,8 +137,24 @@ export async function POST(request: NextRequest) {
       return rateLimitExceededResponse(rateLimit.resetSeconds, "Upload rate limit exceeded. Please wait a moment before uploading more files.");
     }
 
+    const safeDecode = (val: string | null): string | null => {
+      if (val === null) return "";
+      try {
+        return decodeURIComponent(val);
+      } catch {
+        return null;
+      }
+    };
+
     // Header extraction & sanitization
-    const rawFilename = decodeURIComponent(request.headers.get("x-file-name") || "").trim();
+    const decodedFilename = safeDecode(request.headers.get("x-file-name"));
+    const decodedTitle = safeDecode(request.headers.get("x-post-title"));
+    const decodedTagsRaw = safeDecode(request.headers.get("x-post-tags") || "[]");
+    if (decodedFilename === null || decodedTitle === null || decodedTagsRaw === null) {
+      return NextResponse.json({ error: "Malformed URI-encoded upload headers" }, { status: 400 });
+    }
+
+    const rawFilename = decodedFilename.trim();
     // Sanitize filename to prevent path traversal & control character injection
     const filename = path.basename(rawFilename).replace(/[\0\r\n\t]/g, "").replace(/\.{2,}/g, ".");
 
@@ -162,17 +179,19 @@ export async function POST(request: NextRequest) {
     }
     const channelHeader = request.headers.get("x-post-channel");
     const channel = channelHeader === "public" ? "public" : "private";
-    const title = decodeURIComponent(request.headers.get("x-post-title") || "");
+    const title = decodedTitle;
     const categorySlug = request.headers.get("x-post-category") || null;
-    const tagsRaw = decodeURIComponent(request.headers.get("x-post-tags") || "[]");
+    const tagsRaw = decodedTagsRaw;
     const quickPost = request.headers.get("x-quick-post") === "true";
     const postIdStr = request.headers.get("x-post-id") || null;
     const orderIndexStr = request.headers.get("x-order-index") || "0";
     const fileSizeStr = request.headers.get("content-length") || "0";
-    
+
     const isAppending = !!postIdStr;
-    const orderIndex = parseInt(orderIndexStr, 10);
-    const fileSize = parseInt(fileSizeStr, 10);
+    const parsedOrderIndex = parseInt(orderIndexStr, 10);
+    const orderIndex = Number.isFinite(parsedOrderIndex) && parsedOrderIndex >= 0 ? parsedOrderIndex : 0;
+    const parsedFileSize = parseInt(fileSizeStr, 10);
+    let fileSize = Number.isFinite(parsedFileSize) && parsedFileSize >= 0 ? parsedFileSize : 0;
 
     if (!filename) {
       return NextResponse.json({ error: "Filename is required via x-file-name header" }, { status: 400 });
@@ -196,15 +215,23 @@ export async function POST(request: NextRequest) {
 
     const maxSize = mediaType === "image" ? MAX_IMAGE_SIZE : MAX_VIDEO_SIZE;
     if (fileSize > maxSize) {
-       return NextResponse.json({ error: `File exceeds ${mediaType === "image" ? "20MB" : "2GB"} limit` }, { status: 400 });
+      return NextResponse.json({ error: `File exceeds ${mediaType === "image" ? "20MB" : "2GB"} limit` }, { status: 413 });
     }
 
-    // Parse tags
+    // Parse & validate tags with Zod
     let tagNames: string[] = [];
     try {
-      tagNames = JSON.parse(tagsRaw);
+      const parsedTags = z.array(z.string().trim().min(1).max(50)).max(20).safeParse(JSON.parse(tagsRaw));
+      if (!parsedTags.success) {
+        return NextResponse.json({ error: "Invalid tags format" }, { status: 400 });
+      }
+      tagNames = parsedTags.data;
     } catch {
       return NextResponse.json({ error: "Invalid tags format" }, { status: 400 });
+    }
+
+    if (!isAppending && !quickPost && !title.trim()) {
+      return NextResponse.json({ error: "Title is required" }, { status: 400 });
     }
 
     const db = getDb();
@@ -227,7 +254,10 @@ export async function POST(request: NextRequest) {
 
     // Check if we are appending via postId directly
     if (isAppending) {
-      postId = parseInt(postIdStr!, 10);
+      postId = Number(postIdStr);
+      if (!Number.isInteger(postId) || postId <= 0) {
+        return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+      }
       const [existingPost] = await db
         .select()
         .from(schema.posts)
@@ -238,8 +268,8 @@ export async function POST(request: NextRequest) {
       isNew = false;
     } else {
       const postTitle = quickPost
-        ? (title?.trim() || filename.replace(/\.[^/.]+$/, "") || "Quick Post")
-        : title!.trim();
+        ? (title.trim() || filename.replace(/\.[^/.]+$/, "") || "Quick Post")
+        : title.trim();
 
       const slug = generateYouTubeId(11);
       const [newPost] = await db
@@ -277,11 +307,61 @@ export async function POST(request: NextRequest) {
     // ── Stream to S3 ────────────────────────────────────
     try {
       if (mediaType === "image") {
-        // Images (<20MB) are small enough to buffer in memory for sharp thumbnail generation
-        const arrayBuffer = await new Response(request.body).arrayBuffer();
-        const fileBuffer = Buffer.from(arrayBuffer);
+        // Read image stream with strict server-side byte cap (prevents Transfer-Encoding: chunked bypass)
+        const reader = request.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let totalRead = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+              totalRead += value.byteLength;
+              if (totalRead > MAX_IMAGE_SIZE) {
+                await reader.cancel().catch(() => {});
+                if (isNew) {
+                  await db.delete(schema.posts).where(eq(schema.posts.id, postId)).catch(() => {});
+                }
+                return NextResponse.json({ error: "File exceeds 20MB limit" }, { status: 413 });
+              }
+              chunks.push(value);
+            }
+          }
+        } finally {
+          reader.releaseLock();
+        }
 
-        // Upload original
+        const fileBuffer = Buffer.concat(chunks.map((c) => Buffer.from(c)));
+        fileSize = fileBuffer.length;
+
+        if (fileBuffer.length === 0 || !validateMagicBytes(fileBuffer, mimeType)) {
+          if (isNew) {
+            await db.delete(schema.posts).where(eq(schema.posts.id, postId)).catch(() => {});
+          }
+          return NextResponse.json(
+            { error: "File signature does not match declared image type." },
+            { status: 400 },
+          );
+        }
+
+        // Validate & decode via sharp BEFORE writing untrusted payload to S3
+        let thumbnailBuffer: Buffer;
+        try {
+          const thumbResult = await generateImageThumbnail(fileBuffer);
+          thumbnailBuffer = thumbResult.thumbnailBuffer;
+          width = thumbResult.width;
+          height = thumbResult.height;
+        } catch {
+          if (isNew) {
+            await db.delete(schema.posts).where(eq(schema.posts.id, postId)).catch(() => {});
+          }
+          return NextResponse.json(
+            { error: "Corrupted or unsupported image payload." },
+            { status: 400 },
+          );
+        }
+
+        // Upload validated original
         await s3.send(
           new PutObjectCommand({
             Bucket: storageConfig.bucket,
@@ -292,25 +372,16 @@ export async function POST(request: NextRequest) {
         );
         uploadedKeys.push(storageKey);
 
-        // Generate and upload thumbnail
-        try {
-          const { thumbnailBuffer, width: w, height: h } = await generateImageThumbnail(fileBuffer);
-          width = w;
-          height = h;
-
-          thumbnailKey = `thumbnails/${folderPath}/${thumbnailFilename}`;
-          await s3.send(
-            new PutObjectCommand({
-              Bucket: storageConfig.bucket,
-              Key: thumbnailKey,
-              Body: thumbnailBuffer,
-              ContentType: "image/webp",
-            })
-          );
-          uploadedKeys.push(thumbnailKey);
-        } catch (thumbError) {
-          console.error("Thumbnail generation failed:", thumbError);
-        }
+        thumbnailKey = `thumbnails/${folderPath}/${thumbnailFilename}`;
+        await s3.send(
+          new PutObjectCommand({
+            Bucket: storageConfig.bucket,
+            Key: thumbnailKey,
+            Body: thumbnailBuffer,
+            ContentType: "image/webp",
+          })
+        );
+        uploadedKeys.push(thumbnailKey);
       } else {
         // Videos are streamed directly via lib-storage Upload to prevent OOM spikes
         console.log(`[Upload] Streaming video ${filename} to S3...`);
@@ -346,7 +417,7 @@ export async function POST(request: NextRequest) {
         })
         .returning();
 
-      // Enqueue transcode job for video files
+      // Enqueue transcode job for video files (worker reads S3 credentials from env, never Redis)
       if (mediaType === "video" && storageConfig.bucket) {
         enqueueTranscode({
           mediaId: mediaResult.id,
@@ -357,8 +428,6 @@ export async function POST(request: NextRequest) {
           bucket: storageConfig.bucket,
           endpoint: storageConfig.endpoint,
           region: storageConfig.region,
-          accessKey: storageConfig.accessKey,
-          secretKey: storageConfig.secretKey,
           forcePathStyle: storageConfig.forcePathStyle ?? false,
         }).catch((err) => {
           console.error("[Upload] Failed to enqueue transcode:", err.message);

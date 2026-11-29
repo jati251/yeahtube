@@ -84,7 +84,7 @@ export function getS3Client(): S3Client {
         httpsAgent: new https.Agent({
           keepAlive: true,
           maxSockets: 50,
-          rejectUnauthorized: false,
+          rejectUnauthorized: process.env.S3_TLS_REJECT_UNAUTHORIZED !== "0",
         }),
       }),
     });

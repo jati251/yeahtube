@@ -14,31 +14,31 @@ export async function POST(request: NextRequest) {
 
     // Accept both JSON (JS) and form-encoded (no-JS fallback)
     const contentType = request.headers.get("content-type") || "";
-    let username: string;
-    let password: string;
+    let rawUsername: unknown;
+    let rawPassword: unknown;
 
     if (contentType.includes("application/x-www-form-urlencoded")) {
       const form = await request.formData();
-      username = (form.get("username") as string) || "";
-      password = (form.get("password") as string) || "";
+      rawUsername = form.get("username") ?? "";
+      rawPassword = form.get("password") ?? "";
     } else {
       const body = await request.json();
-      username = body.username;
-      password = body.password;
+      rawUsername = body?.username;
+      rawPassword = body?.password;
     }
 
-    // Rate limit per IP + Username (max 5 attempts per minute)
-    const rateLimit = await checkAuthRateLimit(clientIp, username);
-    if (!rateLimit.allowed) {
-      return rateLimitExceededResponse(rateLimit.resetSeconds, "Too many login attempts. Please try again in a few moments.");
-    }
-
-    const parsed = loginSchema.safeParse({ username, password });
+    const parsed = loginSchema.safeParse({ username: rawUsername, password: rawPassword });
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Invalid username or password" },
         { status: 400 },
       );
+    }
+
+    // Rate limit per IP + validated username (max 5 attempts per minute)
+    const rateLimit = await checkAuthRateLimit(clientIp, parsed.data.username);
+    if (!rateLimit.allowed) {
+      return rateLimitExceededResponse(rateLimit.resetSeconds, "Too many login attempts. Please try again in a few moments.");
     }
 
     const result = await login(parsed.data.username, parsed.data.password);

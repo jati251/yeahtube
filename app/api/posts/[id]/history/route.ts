@@ -2,6 +2,7 @@ import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
+import { requireCsrf } from "@/lib/csrf";
 import { and, eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const csrfError = requireCsrf(request);
+    if (csrfError) return csrfError;
+
     const user = await getCurrentUser();
     if (!user) {
       // Guest users do not have persistent watch history — silently skip with 200
@@ -18,8 +22,8 @@ export async function POST(
     }
 
     const { id } = await params;
-    const postId = parseInt(id, 10);
-    if (isNaN(postId)) {
+    const postId = Number(id);
+    if (!Number.isInteger(postId) || postId <= 0) {
       return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
     }
 

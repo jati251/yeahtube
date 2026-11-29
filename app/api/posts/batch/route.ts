@@ -20,11 +20,19 @@ export async function DELETE(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { ids } = body as { ids?: number[] };
+    const rawIds = (body as { ids?: unknown }).ids;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!Array.isArray(rawIds) || rawIds.length === 0) {
       return NextResponse.json(
         { error: "No post IDs provided" },
+        { status: 400 },
+      );
+    }
+
+    const ids = rawIds.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    if (ids.length === 0 || ids.length !== rawIds.length) {
+      return NextResponse.json(
+        { error: "All post IDs must be positive integers" },
         { status: 400 },
       );
     }
@@ -86,8 +94,11 @@ export async function DELETE(request: NextRequest) {
     const deleted = await db.delete(schema.posts).where(inArray(schema.posts.id, ids));
     deletedCount = deleted.rowCount ?? ids.length;
 
-    const { invalidateFeedCache } = await import("@/lib/cache");
-    await invalidateFeedCache();
+    const { invalidateFeedCache, invalidatePostCache } = await import("@/lib/cache");
+    await Promise.all([
+      invalidateFeedCache(),
+      ...ids.map((id) => invalidatePostCache(id)),
+    ]);
 
     return NextResponse.json({
       success: true,

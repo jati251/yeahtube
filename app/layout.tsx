@@ -25,6 +25,7 @@ const manrope = Manrope({
 const siteUrl = SITE_URL;
 
 export const viewport: Viewport = {
+  colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#090e18" },
     { media: "(prefers-color-scheme: light)", color: "#f3f6fc" },

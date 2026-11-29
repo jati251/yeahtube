@@ -13,7 +13,7 @@ function getSafeRedirect(): string {
   if (typeof window === "undefined") return "/";
   const raw = new URLSearchParams(window.location.search).get("redirect") || "/";
   // Prevent open redirects: must be a relative path starting with single '/'
-  if (!raw.startsWith("/") || raw.startsWith("//")) {
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
     return "/";
   }
   return raw;

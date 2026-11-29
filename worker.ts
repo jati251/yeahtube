@@ -400,8 +400,6 @@ async function main() {
         bucket,
         endpoint,
         region,
-        accessKey,
-        secretKey,
         forcePathStyle,
       } = job.data;
 
@@ -413,8 +411,11 @@ async function main() {
 
       const effectiveEndpoint = process.env.S3_ENDPOINT || endpoint;
       const effectiveRegion = process.env.S3_REGION || region;
-      const effectiveAccessKey = process.env.S3_ACCESS_KEY || accessKey;
-      const effectiveSecretKey = process.env.S3_SECRET_KEY || secretKey;
+      const effectiveAccessKey = process.env.S3_ACCESS_KEY || "";
+      const effectiveSecretKey = process.env.S3_SECRET_KEY || "";
+      if (!effectiveAccessKey || !effectiveSecretKey) {
+        throw new Error("Missing S3_ACCESS_KEY or S3_SECRET_KEY in worker environment");
+      }
       const effectiveForcePathStyle =
         process.env.S3_FORCE_PATH_STYLE !== undefined
           ? process.env.S3_FORCE_PATH_STYLE === "true"
@@ -430,7 +431,7 @@ async function main() {
         forcePathStyle: effectiveForcePathStyle,
         requestHandler: new NodeHttpHandler({
           httpsAgent: new https.Agent({
-            rejectUnauthorized: false,
+            rejectUnauthorized: process.env.S3_TLS_REJECT_UNAUTHORIZED !== "0",
           }),
         }),
       });

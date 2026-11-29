@@ -21,7 +21,10 @@ export async function PATCH(
     }
 
     const { id } = await params;
-    const categoryId = parseInt(id, 10);
+    const categoryId = Number(id);
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      return NextResponse.json({ error: "Invalid category ID" }, { status: 400 });
+    }
     const { name, description } = await request.json();
 
     if (!name || name.trim().length === 0) {
@@ -72,7 +75,10 @@ export async function DELETE(
     }
 
     const { id } = await params;
-    const categoryId = parseInt(id, 10);
+    const categoryId = Number(id);
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      return NextResponse.json({ error: "Invalid category ID" }, { status: 400 });
+    }
 
     const db = getDb();
     const [deleted] = await db

@@ -23,8 +23,6 @@ export interface TranscodeJobData {
   bucket: string;
   endpoint: string;
   region: string;
-  accessKey: string;
-  secretKey: string;
   forcePathStyle: boolean;
 }
 

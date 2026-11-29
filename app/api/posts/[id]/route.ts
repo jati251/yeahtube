@@ -15,7 +15,7 @@ export async function GET(
   try {
     const { id } = await params;
     const postId = Number(id);
-    if (isNaN(postId)) {
+    if (!Number.isInteger(postId) || postId <= 0) {
       return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
     }
 
@@ -31,19 +31,21 @@ export async function GET(
 
     const user = await getCurrentUser();
 
-    // If not logged in, only public channel posts are accessible
     if (!user) {
       if (post.channel !== "public") {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
     } else {
-      // Verify the requesting user is whitelisted
       const [requestingUser] = await db
         .select()
         .from(schema.users)
         .where(eq(schema.users.id, user.id));
 
       if (!requestingUser || !requestingUser.isWhitelisted) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+
+      if (post.channel === "private" && !user.isAdmin && post.userId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     }
@@ -93,12 +95,16 @@ export async function DELETE(
     }
 
     const { id } = await params;
+    const postId = Number(id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
     const db = getDb();
 
     const [post] = await db
       .select()
       .from(schema.posts)
-      .where(eq(schema.posts.id, Number(id)));
+      .where(eq(schema.posts.id, postId));
 
     if (!post) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
@@ -176,12 +182,16 @@ export async function PATCH(
     }
 
     const { id } = await params;
+    const postId = Number(id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
     const db = getDb();
 
     const [post] = await db
       .select()
       .from(schema.posts)
-      .where(eq(schema.posts.id, Number(id)));
+      .where(eq(schema.posts.id, postId));
 
     if (!post) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });

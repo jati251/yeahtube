@@ -234,10 +234,6 @@ export async function getFeedPosts(
     query = query.leftJoin(mediaCountSubquery, eq(schema.posts.id, mediaCountSubquery.postId)) as typeof query;
   }
 
-  if (filterConditions.length > 0) {
-    query = query.where(and(...filterConditions)) as typeof query;
-  }
-
   // Parse cursor (Base64 JSON or fallback to raw string)
   let cursorData: CursorData | null = null;
   if (cursor) {
@@ -290,9 +286,13 @@ export async function getFeedPosts(
 
   const activeSort = sortConfigs[sort as SortKey] || sortConfigs["newest"];
 
+  const allConditions = [...filterConditions];
   if (cursorData && offset === 0) {
     const whereCondition = activeSort.where(cursorData);
-    if (whereCondition) query = query.where(whereCondition) as typeof query;
+    if (whereCondition) allConditions.push(whereCondition);
+  }
+  if (allConditions.length > 0) {
+    query = query.where(and(...allConditions)) as typeof query;
   }
 
   query = query.orderBy(...activeSort.orderBy).offset(offset).limit(limit + 1) as typeof query;
@@ -620,7 +620,15 @@ export const getTrendingPosts = cache(async (limit = 20, user?: { id: number; is
     .where(
       !user
         ? and(eq(schema.likes.isLike, 1), eq(schema.posts.channel, "public"))
-        : eq(schema.likes.isLike, 1)
+        : user.isAdmin
+          ? eq(schema.likes.isLike, 1)
+          : and(
+              eq(schema.likes.isLike, 1),
+              or(
+                eq(schema.posts.channel, "public"),
+                eq(schema.posts.userId, user.id),
+              ),
+            )
     )
     .groupBy(schema.likes.postId)
     .orderBy(desc(sql<number>`count(${schema.likes.id})::int`))

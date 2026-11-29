@@ -1,6 +1,10 @@
 import "server-only";
 import { getDb, schema } from "@/db";
-import { like, desc, and, or, eq, sql } from "drizzle-orm";
+import { ilike, desc, and, or, eq, sql } from "drizzle-orm";
+
+function escapeLikePattern(input: string): string {
+  return input.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
 
 export interface SearchResult {
   id: number;
@@ -14,11 +18,13 @@ export async function searchSuggestions(
   q: string,
   user?: { id: number; isAdmin: boolean } | null,
 ): Promise<SearchResult[]> {
-  if (!q || q.length < 2) return [];
+  const trimmed = q.trim();
+  if (!trimmed || trimmed.length < 2) return [];
 
+  const escaped = `%${escapeLikePattern(trimmed)}%`;
   const db = getDb();
 
-  const postConditions = [like(schema.posts.title, `%${q}%`)];
+  const postConditions = [ilike(schema.posts.title, escaped)];
   if (!user) {
     postConditions.push(eq(schema.posts.channel, "public"));
   } else if (!user.isAdmin) {
@@ -30,7 +36,7 @@ export async function searchSuggestions(
     );
   }
 
-  const playlistConditions = [like(schema.playlists.name, `%${q}%`)];
+  const playlistConditions = [ilike(schema.playlists.name, escaped)];
   if (!user) {
     playlistConditions.push(
       eq(schema.playlists.channel, "public"),

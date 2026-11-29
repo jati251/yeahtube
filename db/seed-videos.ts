@@ -61,15 +61,15 @@ async function generateVideoAssets(
     const ffmpeg = require("fluent-ffmpeg") as typeof import("fluent-ffmpeg");
 
     await new Promise<void>((resolve, reject) => {
-      ffmpeg.ffprobe(tmpInput, (err: any, metadata: any) => {
+      ffmpeg.ffprobe(tmpInput, (err: Error | null, metadata: import("fluent-ffmpeg").FfprobeData) => {
         if (err) return reject(err);
 
         actualDuration = metadata.format.duration || 0;
         const videoStream = metadata.streams?.find(
-          (s: any) => s.codec_type === "video",
+          (s) => s.codec_type === "video",
         );
         const audioStream = metadata.streams?.find(
-          (s: any) => s.codec_type === "audio",
+          (s) => s.codec_type === "audio",
         );
         if (videoStream) {
           if (videoStream.width) videoWidth = videoStream.width;
@@ -108,7 +108,7 @@ async function generateVideoAssets(
           console.log(`    ✅ SVT-AV1 encode finished in ${elapsed}s`);
           resolve();
         })
-        .on("error", (err: any) => {
+        .on("error", (err: Error) => {
           console.error(`    ❌ SVT-AV1 encode error:`, err.message);
           reject(err);
         })

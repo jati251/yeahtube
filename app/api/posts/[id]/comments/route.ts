@@ -14,11 +14,31 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const postId = parseInt(id, 10);
-    if (isNaN(postId)) return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    const postId = Number(id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
 
     const db = getDb();
-    
+
+    const [post] = await db
+      .select({ id: schema.posts.id, channel: schema.posts.channel, userId: schema.posts.userId })
+      .from(schema.posts)
+      .where(eq(schema.posts.id, postId))
+      .limit(1);
+
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    if (post.channel === "private") {
+      const user = await getCurrentUser();
+      if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      if (!user.isAdmin && user.id !== post.userId) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+    }
+
     const commentsData = await db
       .select({
         id: schema.comments.id,
@@ -57,11 +77,13 @@ export async function POST(
     }
 
     const { id } = await params;
-    const postId = parseInt(id, 10);
-    if (isNaN(postId)) return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    const postId = Number(id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
 
     const body = await request.json();
-    const rawContent = body.content?.trim();
+    const rawContent = typeof body.content === "string" ? body.content.trim() : "";
     if (!rawContent) {
       return NextResponse.json({ error: "Content is required" }, { status: 400 });
     }
@@ -74,6 +96,19 @@ export async function POST(
     const content = rawContent.replace(/[\0\r\t]/g, "").slice(0, 2000);
 
     const db = getDb();
+
+    const [post] = await db
+      .select({ id: schema.posts.id, channel: schema.posts.channel, userId: schema.posts.userId })
+      .from(schema.posts)
+      .where(eq(schema.posts.id, postId))
+      .limit(1);
+
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+    if (post.channel === "private" && !user.isAdmin && user.id !== post.userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     const [inserted] = await db
       .insert(schema.comments)

@@ -2,22 +2,30 @@ import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
+import { requireCsrf } from "@/lib/csrf";
 import { eq, and } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
+function parsePositiveInt(raw: string): number | null {
+  const num = Number(raw);
+  return Number.isInteger(num) && num > 0 ? num : null;
+}
+
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const playlistId = parseInt(id, 10);
-    const user = await getCurrentUser();
+    const playlistId = parsePositiveInt(id);
+    if (!playlistId) {
+      return NextResponse.json({ error: "Invalid playlist ID" }, { status: 400 });
+    }
 
+    const user = await getCurrentUser();
     const db = getDb();
-    
-    // Check if playlist exists and user has access
+
     const [playlist] = await db
       .select()
       .from(schema.playlists)
@@ -34,7 +42,6 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Return items. We will join with posts. (Simple implementation for now)
     const items = await db
       .select({
         id: schema.playlistItems.id,
@@ -58,21 +65,27 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const csrfError = requireCsrf(request);
+    if (csrfError) return csrfError;
+
     const { id } = await params;
-    const playlistId = parseInt(id, 10);
+    const playlistId = parsePositiveInt(id);
+    if (!playlistId) {
+      return NextResponse.json({ error: "Invalid playlist ID" }, { status: 400 });
+    }
+
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await request.json();
-    const postId = body.postId;
+    const postId = Number(body.postId);
 
-    if (!postId) {
-      return NextResponse.json({ error: "postId is required" }, { status: 400 });
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json({ error: "Valid postId is required" }, { status: 400 });
     }
 
     const db = getDb();
 
-    // Verify ownership
     const [playlist] = await db
       .select()
       .from(schema.playlists)
@@ -82,7 +95,6 @@ export async function POST(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Check if already in playlist
     const [existing] = await db
       .select()
       .from(schema.playlistItems)
@@ -97,13 +109,9 @@ export async function POST(
       return NextResponse.json({ error: "Already in playlist" }, { status: 400 });
     }
 
-    // Add item
     const [newItem] = await db
       .insert(schema.playlistItems)
-      .values({
-        playlistId,
-        postId,
-      })
+      .values({ playlistId, postId })
       .returning();
 
     return NextResponse.json({ success: true, item: newItem });
@@ -118,17 +126,27 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const csrfError = requireCsrf(request);
+    if (csrfError) return csrfError;
+
     const { id } = await params;
-    const playlistId = parseInt(id, 10);
+    const playlistId = parsePositiveInt(id);
+    if (!playlistId) {
+      return NextResponse.json({ error: "Invalid playlist ID" }, { status: 400 });
+    }
+
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const body = await request.json();
-    const postId = body.postId;
+    const body = await request.json().catch(() => ({}));
+    const rawPostId = body?.postId;
+    const postId = rawPostId !== undefined ? Number(rawPostId) : undefined;
+    if (postId !== undefined && (!Number.isInteger(postId) || postId <= 0)) {
+      return NextResponse.json({ error: "Invalid postId" }, { status: 400 });
+    }
 
     const db = getDb();
 
-    // Verify ownership
     const [playlist] = await db
       .select()
       .from(schema.playlists)
@@ -138,8 +156,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    if (postId) {
-      // Remove specific item
+    if (postId !== undefined) {
       await db
         .delete(schema.playlistItems)
         .where(
@@ -149,13 +166,12 @@ export async function DELETE(
           )
         );
       return NextResponse.json({ success: true });
-    } else {
-      // Delete whole playlist
-      await db
-        .delete(schema.playlists)
-        .where(eq(schema.playlists.id, playlistId));
-      return NextResponse.json({ success: true });
     }
+
+    await db
+      .delete(schema.playlists)
+      .where(eq(schema.playlists.id, playlistId));
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Playlist DELETE error:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
@@ -167,23 +183,37 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const csrfError = requireCsrf(request);
+    if (csrfError) return csrfError;
+
     const { id } = await params;
-    const playlistId = parseInt(id, 10);
+    const playlistId = parsePositiveInt(id);
+    if (!playlistId) {
+      return NextResponse.json({ error: "Invalid playlist ID" }, { status: 400 });
+    }
+
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await request.json();
     const name = body.name !== undefined ? String(body.name).trim() : undefined;
-    const channel = body.channel !== undefined ? (body.channel === "public" ? ("public" as const) : ("private" as const)) : undefined;
+    const channel =
+      body.channel !== undefined
+        ? body.channel === "public"
+          ? ("public" as const)
+          : ("private" as const)
+        : undefined;
     const isPublic = body.isPublic !== undefined ? (body.isPublic ? 1 : 0) : undefined;
 
     if (name !== undefined && !name) {
-      return NextResponse.json({ error: "Playlist name cannot be empty" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Playlist name cannot be empty" },
+        { status: 400 }
+      );
     }
 
     const db = getDb();
 
-    // Verify ownership
     const [playlist] = await db
       .select()
       .from(schema.playlists)
@@ -197,6 +227,10 @@ export async function PATCH(
     if (name !== undefined) updateData.name = name;
     if (channel !== undefined) updateData.channel = channel;
     if (isPublic !== undefined) updateData.isPublic = isPublic;
+
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ error: "No fields to update" }, { status: 400 });
+    }
 
     const [updated] = await db
       .update(schema.playlists)
