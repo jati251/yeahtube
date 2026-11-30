@@ -28,6 +28,8 @@ export function VideoPlayer({
   onViewThresholdReached,
   viewThresholdSeconds,
   ambientLighting = true,
+  theaterMode = false,
+  onToggleTheater,
 }: VideoPlayerProps) {
   const [ambientEnabled, setAmbientEnabled] = useState(true);
   const reducedMotion = useReducedMotion();
@@ -133,6 +135,12 @@ export function VideoPlayer({
     toggleMute,
     toggleFullscreen,
     togglePiP,
+    onToggleTheater: onToggleTheater
+      ? () => {
+          showToastBadge(theaterMode ? "Default View" : "Theater Mode");
+          onToggleTheater();
+        }
+      : undefined,
     skipBackward,
     skipForward,
     setVolume,
@@ -268,6 +276,8 @@ export function VideoPlayer({
         pipSupported={pipSupported}
         isPipActive={isPipActive}
         isFullscreenActive={isFullscreenActive}
+        theaterMode={theaterMode}
+        onToggleTheater={onToggleTheater}
         playing={playing}
         onTogglePlay={togglePlay}
         onSeek={handleSeek}

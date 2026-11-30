@@ -59,6 +59,10 @@ interface AppState {
   // ── Feed Channel Preference ──────────────────────────
   showPublicPosts: boolean;
   setShowPublicPosts: (show: boolean) => void;
+
+  // ── Watch Theater Mode ───────────────────────────────
+  theaterMode: boolean;
+  setTheaterMode: (theater: boolean) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -113,6 +117,10 @@ export const useAppStore = create<AppState>()(
       // Feed Channel Preference
       showPublicPosts: true,
       setShowPublicPosts: (showPublicPosts) => set({ showPublicPosts }),
+
+      // Watch Theater Mode
+      theaterMode: false,
+      setTheaterMode: (theaterMode) => set({ theaterMode }),
     }),
     {
       name: "yeahtube-app-state",
@@ -140,6 +148,7 @@ export const useAppStore = create<AppState>()(
         adminActiveTab: state.adminActiveTab,
         feedScrollY: state.feedScrollY,
         showPublicPosts: state.showPublicPosts,
+        theaterMode: state.theaterMode,
       }),
     },
   ),

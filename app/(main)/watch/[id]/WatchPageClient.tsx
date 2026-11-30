@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -40,6 +40,8 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 export type { VideoData, ImageData, PostData };
 
+const emptySubscribe = () => () => {};
+
 const EditPostModal = dynamic(
   () => import("@/components/media/EditPostModal").then((m) => m.EditPostModal),
   { ssr: false },
@@ -54,6 +56,10 @@ export function WatchPageClient({
   recommendations = [],
 }: WatchPageClientProps) {
   const requireAuth = useRequireAuth();
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const storeTheaterMode = useAppStore((s) => s.theaterMode);
+  const setTheaterMode = useAppStore((s) => s.setTheaterMode);
+  const isTheater = mounted && storeTheaterMode;
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -142,9 +148,21 @@ export function WatchPageClient({
   return (
     <div className="mx-auto max-w-[1680px] px-3.5 pt-0 pb-6 sm:px-6 sm:py-5 lg:px-7">
       <div className="grid grid-cols-1 gap-x-6 gap-y-6 lg:grid-cols-12 xl:gap-x-7">
-        <div className="sticky top-14 z-30 -mx-3.5 bg-black sm:top-16 sm:mx-0 sm:bg-transparent lg:static lg:col-span-8 lg:col-start-1 lg:row-start-1">
+        <div
+          className={clsx(
+            "sticky top-14 z-30 -mx-3.5 bg-black sm:top-16 sm:mx-0 sm:bg-transparent lg:static lg:col-start-1 lg:row-start-1",
+            isTheater
+              ? "lg:col-span-12 lg:rounded-2xl lg:bg-[#05070b] lg:px-6 lg:py-4"
+              : "lg:col-span-8",
+          )}
+        >
           {currentVideo && (
-            <div className="sm:overflow-hidden sm:rounded-xl">
+            <div
+              className={clsx(
+                "relative",
+                isTheater && "lg:mx-auto lg:w-full lg:max-w-[min(100%,calc(76dvh*16/9))]",
+              )}
+            >
               <VideoPlayer
                 key={post.id}
                 src={currentVideo.streamUrl}
@@ -157,6 +175,8 @@ export function WatchPageClient({
                 onQualityChange={handleQualityChange}
                 onViewThresholdReached={handleViewThresholdReached}
                 viewThresholdSeconds={5}
+                theaterMode={isTheater}
+                onToggleTheater={() => setTheaterMode(!storeTheaterMode)}
               />
             </div>
           )}
@@ -390,7 +410,13 @@ export function WatchPageClient({
           <Comments postId={post.id} />
         </div>
 
-        <aside aria-label="Up next" className="space-y-3 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1 scrollbar-none">
+        <aside
+          aria-label="Up next"
+          className={clsx(
+            "space-y-3 lg:col-span-4 lg:col-start-9 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1 scrollbar-none",
+            isTheater ? "lg:row-start-2" : "lg:row-start-1 lg:row-span-2",
+          )}
+        >
           <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
             Up next
           </h2>

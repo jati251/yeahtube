@@ -9,6 +9,7 @@ import {
   Maximize,
   Minimize,
   PictureInPicture,
+  RectangleHorizontal,
   Settings,
 } from "lucide-react";
 import { QualityOption, PlayerControlsProps } from "@/types";
@@ -31,6 +32,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
   pipSupported,
   isPipActive,
   isFullscreenActive,
+  theaterMode = false,
+  onToggleTheater,
   playing,
   onTogglePlay,
   onSeek,
@@ -215,8 +218,25 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                   isPipActive ? "text-blue-400" : "text-white/80 hover:text-white"
                 }`}
                 aria-label="Picture-in-Picture"
+                title="Picture-in-Picture (i)"
               >
                 <PictureInPicture className="h-5 w-5 sm:h-4 sm:w-4" />
+              </m.button>
+            )}
+
+            {/* Theater Mode Toggle (Desktop) */}
+            {onToggleTheater && !isFullscreenActive && (
+              <m.button
+                whileTap={{ scale: 0.85 }}
+                onClick={onToggleTheater}
+                className={`hidden lg:inline-flex items-center justify-center transition-colors cursor-pointer ${
+                  theaterMode ? "text-blue-400" : "text-white/80 hover:text-white"
+                }`}
+                aria-label={theaterMode ? "Exit theater mode (t)" : "Theater mode (t)"}
+                aria-pressed={theaterMode}
+                title={theaterMode ? "Default view (t)" : "Theater mode (t)"}
+              >
+                <RectangleHorizontal className="h-4 w-4" />
               </m.button>
             )}
 

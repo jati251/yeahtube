@@ -21,6 +21,8 @@ export interface VideoPlayerProps {
   onViewThresholdReached?: () => void;
   viewThresholdSeconds?: number;
   ambientLighting?: boolean;
+  theaterMode?: boolean;
+  onToggleTheater?: () => void;
 }
 
 export interface PlayerOverlaysProps {
@@ -53,6 +55,8 @@ export interface PlayerControlsProps {
   pipSupported: boolean;
   isPipActive: boolean;
   isFullscreenActive: boolean;
+  theaterMode?: boolean;
+  onToggleTheater?: () => void;
   playing?: boolean;
   onTogglePlay?: () => void;
   onSeek: (e: MouseEvent<HTMLDivElement>) => void;

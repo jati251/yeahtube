@@ -10,6 +10,7 @@ interface UsePlayerShortcutsProps {
   toggleMute: () => void;
   toggleFullscreen: () => void;
   togglePiP: () => void;
+  onToggleTheater?: () => void;
   skipBackward: (seconds?: number) => void;
   skipForward: (seconds?: number) => void;
   setVolume: (vol: number) => void;
@@ -27,6 +28,7 @@ export function usePlayerShortcuts({
   toggleMute,
   toggleFullscreen,
   togglePiP,
+  onToggleTheater,
   skipBackward,
   skipForward,
   setVolume,
@@ -90,6 +92,11 @@ export function usePlayerShortcuts({
         case "KeyP":
           togglePiP();
           break;
+        case "KeyT":
+          if (onToggleTheater) {
+            onToggleTheater();
+          }
+          break;
         case "Comma": { // < key
           if (videoRef.current) {
             const speeds = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -145,6 +152,7 @@ export function usePlayerShortcuts({
     toggleMute,
     toggleFullscreen,
     togglePiP,
+    onToggleTheater,
     skipBackward,
     skipForward,
     setVolume,
