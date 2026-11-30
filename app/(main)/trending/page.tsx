@@ -57,7 +57,7 @@ export default async function TrendingPage() {
       </div>
 
       {trendingPosts.length > 0 ? (
-        <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-3 2xl:grid-cols-4">
           {trendingPosts.map((post, index) => (
             <div key={post.id} className="relative">
               {index < 3 && (

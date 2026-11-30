@@ -434,7 +434,7 @@ export function FeedClient({
             <div
               role="status"
               aria-label="Loading playlists"
-              className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 animate-pulse"
+              className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 2xl:grid-cols-4 animate-pulse"
             >
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="aspect-video rounded-xl bg-surface" />
@@ -457,7 +457,7 @@ export function FeedClient({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 animate-fade-in">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-3 2xl:grid-cols-4 animate-fade-in">
               {publicPlaylists.map((playlist) => (
                 <PlaylistCard key={playlist.id} playlist={playlist} />
               ))}

@@ -155,7 +155,7 @@ export const MediaCard = React.memo(function MediaCard({
           src={post.thumbnailUrl}
           alt={post.title}
           fill
-          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1535px) 33vw, 25vw"
+          sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, (max-width: 1535px) 33vw, 25vw"
           className={clsx(
             "relative z-10 h-full w-full object-cover transition-[opacity,transform] duration-300 group-hover:scale-[1.03]",
             isPlaying ? "opacity-0" : "opacity-100",
@@ -246,20 +246,20 @@ export const MediaCard = React.memo(function MediaCard({
       {selectMode ? (
         ThumbnailContent
       ) : (
-        <Link href={href} className="block rounded-xl">
+        <Link href={href} className="block rounded-xl sm:rounded-2xl">
           {ThumbnailContent}
         </Link>
       )}
 
-      {/* YouTube-style Social Metadata Row: Circular Avatar + Title & Channel */}
-      <div className="mt-3 flex items-start gap-3 min-w-0">
+      {/* YeahTube Social Metadata Row: Squircle Avatar + Title & Channel */}
+      <div className="mt-2 sm:mt-3 flex items-start gap-2 sm:gap-3 min-w-0">
         {post.author && (
           <Link
             href={`/user/${post.author.username}`}
             onClick={(e) => e.stopPropagation()}
             aria-label={`Visit ${post.author.username}'s channel`}
             className={clsx(
-              "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-xs transition-transform hover:scale-105",
+              "mt-0.5 flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold shadow-xs transition-transform hover:scale-105",
               avatarClass,
             )}
           >
@@ -271,7 +271,7 @@ export const MediaCard = React.memo(function MediaCard({
           {/* Title */}
           {selectMode ? (
             <h3
-              className="line-clamp-2 text-[15px] font-semibold tracking-[-0.015em] text-foreground leading-[1.35] break-words"
+              className="line-clamp-2 text-[13px] sm:text-[15px] font-semibold tracking-[-0.015em] text-foreground leading-snug break-words"
               title={post.title}
             >
               {post.title}
@@ -279,7 +279,7 @@ export const MediaCard = React.memo(function MediaCard({
           ) : (
             <Link href={href} className="block group/title">
               <h3
-                className="line-clamp-2 text-[15px] font-semibold tracking-[-0.015em] text-foreground leading-[1.35] break-words group-hover/title:text-accent transition-colors"
+                className="line-clamp-2 text-[13px] sm:text-[15px] font-semibold tracking-[-0.015em] text-foreground leading-snug break-words group-hover/title:text-accent transition-colors"
                 title={post.title}
               >
                 {post.title}
@@ -292,14 +292,14 @@ export const MediaCard = React.memo(function MediaCard({
             <Link
               href={`/user/${post.author.username}`}
               onClick={(e) => e.stopPropagation()}
-              className="mt-1 block truncate text-[13px] font-medium text-muted hover:text-foreground transition-colors"
+              className="mt-0.5 sm:mt-1 block truncate text-[11px] sm:text-[13px] font-medium text-muted hover:text-foreground transition-colors"
             >
               {post.author.username}
             </Link>
           )}
 
           {/* Views · Time */}
-          <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted">
+          <div className="mt-0.5 flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[12px] text-muted">
             {post.views !== undefined && (
               <>
                 <span className="shrink-0 tabular-nums">

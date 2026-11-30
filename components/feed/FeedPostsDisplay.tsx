@@ -26,7 +26,7 @@ export function FeedPostsDisplay({
       <div
         role="status"
         aria-label="Loading media"
-        className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 animate-pulse"
+        className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-3 2xl:grid-cols-4 animate-pulse"
       >
         {Array.from({ length: 8 }).map((_, i) => (
           <MediaCardSkeleton key={i} />
@@ -81,7 +81,7 @@ export function FeedPostsDisplay({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.12 }}
-            className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+            className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-3 2xl:grid-cols-4"
           >
             {posts.map((post, index) => (
               <MediaCard
