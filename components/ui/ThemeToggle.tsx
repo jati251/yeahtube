@@ -11,7 +11,7 @@ export function ThemeToggle() {
   const mounted = React.useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   if (!mounted) {
-    return <div className="h-11 w-11 rounded-md" />;
+    return <div className="h-10 w-10 rounded-full" />;
   }
 
   const isDark = resolvedTheme === "dark";
@@ -20,14 +20,14 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="flex h-11 w-11 items-center justify-center rounded-md text-muted hover:text-foreground transition-colors hover:bg-surface"
+      className="flex h-10 w-10 items-center justify-center rounded-full text-foreground/80 hover:bg-surface hover:text-foreground active:scale-95 transition-all"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       {isDark ? (
-        <Sun className="h-[18px] w-[18px]" />
+        <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
       ) : (
-        <Moon className="h-[18px] w-[18px]" />
+        <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
       )}
     </button>
   );

@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
+import { SlidersHorizontal } from "lucide-react";
 import { useFeedFilters } from "@/hooks/useFeedFilters";
 import { ActiveFilters } from "@/components/filters/ActiveFilters";
-import { TagCloud } from "@/components/filters/TagCloud";
 import { PaginationControls } from "@/components/ui/PaginationControls";
 import { useToast } from "@/components/ui/Toast";
 import { FeedClientProps } from "@/types/feed";
@@ -18,7 +18,8 @@ import { BulkAdminBar } from "@/components/feed/BulkAdminBar";
 import { PlaylistCard } from "@/components/media/PlaylistCard";
 import { usePublicPlaylistsQuery } from "@/services/queries";
 import type { EditablePost } from "@/types";
-import { LayoutGroup, m } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
+import { clsx } from "clsx";
 
 const EditPostModal = dynamic(
   () => import("@/components/media/EditPostModal").then((m) => m.EditPostModal),
@@ -50,6 +51,8 @@ export function FeedClient({
   const viewMode = useAppStore((s) => s.feedViewMode);
   const setViewMode = useAppStore((s) => s.setFeedViewMode);
 
+  const [filtersPanelOpen, setFiltersPanelOpen] = useState(false);
+
   const {
     activeMediaType,
     setActiveMediaType,
@@ -63,13 +66,11 @@ export function FeedClient({
     setActiveCategory,
     activeYear,
     setActiveYear,
-    hasFilters,
     goToPageRef,
     syncUrl,
   } = useFeedFilters({ initialSort });
 
   const showPublicPosts = useAppStore((s) => s.showPublicPosts);
-
   const [editingPost, setEditingPost] = useState<EditablePost | null>(null);
 
   const [resolvedInitialPage] = useState(() => {
@@ -101,14 +102,19 @@ export function FeedClient({
     });
 
   const isPlaylistMode = activeMediaType === "playlist";
-  const { data: publicPlaylistsData, isLoading: loadingPlaylists, isError: playlistsError, refetch: refetchPlaylists } = usePublicPlaylistsQuery({
+  const {
+    data: publicPlaylistsData,
+    isLoading: loadingPlaylists,
+    isError: playlistsError,
+    refetch: refetchPlaylists,
+  } = usePublicPlaylistsQuery({
     q: activeSearchQuery || "",
     sort: activeSort === "views" ? "popular" : "recent",
     enabled: isPlaylistMode,
   });
   const publicPlaylists = publicPlaylistsData?.playlists || [];
 
-  // ---- Scroll: restore position on back-navigation ----
+  // Restore scroll position on back-navigation
   const scrollRestoredRef = useRef(false);
   useEffect(() => {
     const savedY = useAppStore.getState().feedScrollY;
@@ -121,7 +127,7 @@ export function FeedClient({
     }
   }, [posts.length, loading]);
 
-  // ---- Scroll: track position (debounced to prevent re-render & storage churn) ----
+  // Track scroll position (debounced)
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
     const handleScroll = () => {
@@ -133,22 +139,30 @@ export function FeedClient({
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
+      if (timeoutId) clearTimeout(timeoutId);
     };
   }, [setFeedScrollY]);
 
-  // Sync the goToPage function to the ref so the hook can call it
-  useEffect(() => { goToPageRef.current = goToPage; }, [goToPage, goToPageRef]);
+  useEffect(() => {
+    goToPageRef.current = goToPage;
+  }, [goToPage, goToPageRef]);
 
-  // Sync URL when dependencies change
   useEffect(() => {
     if (isFiltersDisabled && isPaginationDisabled) return;
     syncUrl(page);
-  }, [activeMediaType, activeTags, activeSearchQuery, activeSort, activeCategory, activeYear, page, syncUrl, isFiltersDisabled, isPaginationDisabled]);
+  }, [
+    activeMediaType,
+    activeTags,
+    activeSearchQuery,
+    activeSort,
+    activeCategory,
+    activeYear,
+    page,
+    syncUrl,
+    isFiltersDisabled,
+    isPaginationDisabled,
+  ]);
 
-  // ---- Handlers ----
   const handleTagToggle = (slug: string) => {
     setActiveTags((prev) =>
       prev.includes(slug) ? prev.filter((t) => t !== slug) : [...prev, slug],
@@ -199,7 +213,9 @@ export function FeedClient({
     goToPage(1);
   };
 
-  // ---- Admin post selection ----
+  const advancedFilterCount =
+    (activeYear ? 1 : 0) + activeTags.length + (activeSort !== "newest" ? 1 : 0);
+
   const {
     selectedIds,
     setSelectedIds,
@@ -215,245 +231,312 @@ export function FeedClient({
   } = usePostSelection(posts, setPosts, addToast);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3.5 py-4 sm:px-6 sm:py-6 lg:px-10">
-      {!isFiltersDisabled && <>
-        <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2 sm:mb-5">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Browse<span className="text-accent">.</span>
-            </h1>
-            <span className="hidden sm:inline text-xs text-muted">
-              Videos, photos, and playlists
-            </span>
-          </div>
-          <span className="rounded-md bg-surface border border-line px-2.5 py-1 text-[11px] font-medium tabular-nums text-muted" role="status" aria-live="polite">
-            {loading || loadingPlaylists
-              ? "Updating…"
-              : `${(isPlaylistMode ? publicPlaylists.length : total).toLocaleString()} ${isPlaylistMode ? "playlists" : "items"}${hasFilters ? " matched" : ""}`}
-          </span>
-        </div>
-        <LayoutGroup id="feed-media-tabs"><div role="group" aria-label="Media type" className="mb-4 flex gap-5 border-b border-line sm:gap-7 overflow-x-auto scrollbar-none">
-          {[{ value: null, label: "Everything" }, { value: "video", label: "Videos" }, { value: "image", label: "Photos" }, { value: "playlist", label: "Playlists" }].map((item) => <button
-            key={item.label}
-            type="button"
-            aria-pressed={activeMediaType === item.value}
-            onClick={() => { setActiveMediaType(item.value); goToPage(1); }}
-            className={`relative min-h-11 shrink-0 pb-2.5 pt-1 text-[13px] font-medium transition-colors ${activeMediaType === item.value ? "text-foreground font-semibold" : "text-muted hover:text-foreground"}`}
-          >
-            {item.label}
-            {activeMediaType === item.value && <m.span layoutId="media-type" className="absolute bottom-[-1px] inset-x-0 h-0.5 rounded-full bg-accent" transition={{ type: "spring", stiffness: 450, damping: 35 }} />}
-          </button>)}
-        </div></LayoutGroup>
-      </>}
+    <div className="mx-auto max-w-[1680px] px-3.5 pb-6 sm:px-6 lg:px-7">
+      {/* Sticky YouTube-Style Horizontal Pill Chip Bar */}
       {!isFiltersDisabled && (
-        <ActiveFilters
-          mediaType={activeMediaType}
-          selectedTags={activeTags}
-          searchQuery={activeSearchQuery}
-          category={activeCategory}
-          year={activeYear}
-          sort={activeSort}
-          onRemoveMediaType={() => {
-            setActiveMediaType(null);
-            goToPage(1);
-          }}
-          onRemoveTag={(slug) => {
-            setActiveTags((prev) => prev.filter((t) => t !== slug));
-            goToPage(1);
-          }}
-          onRemoveSearch={() => {
-            setActiveSearchQuery("");
-            goToPage(1);
-          }}
-          onRemoveCategory={() => {
-            setActiveCategory(null);
-            goToPage(1);
-          }}
-          onRemoveYear={() => {
-            setActiveYear(null);
-            goToPage(1);
-          }}
-          onClearAll={clearAll}
+        <div className="sticky top-14 sm:top-16 z-20 -mx-3.5 bg-background/95 px-3.5 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
+          <div className="flex items-center gap-2">
+            <div
+              role="group"
+              aria-label="Browse categories and media types"
+              className="flex flex-1 items-center gap-2 overflow-x-auto scrollbar-none py-0.5"
+            >
+              {/* Media Type Chips */}
+              {[
+                { value: null, label: "All" },
+                { value: "video", label: "Videos" },
+                { value: "image", label: "Photos" },
+                { value: "playlist", label: "Playlists" },
+              ].map((item) => {
+                const isSelected = activeMediaType === item.value && (item.value !== null || !activeCategory);
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setActiveMediaType(item.value);
+                      if (item.value === null) setActiveCategory(null);
+                      goToPage(1);
+                    }}
+                    className={clsx(
+                      "h-8 sm:h-9 shrink-0 rounded-lg px-3 text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap",
+                      isSelected
+                        ? "bg-foreground text-background font-semibold"
+                        : "bg-surface text-foreground hover:bg-surface-hover",
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+
+              {/* Category Chips */}
+              {categories.length > 0 && !isPlaylistMode && (
+                <>
+                  <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden="true" />
+                  {categories.map((cat) => {
+                    const isSelected = activeCategory === cat.slug;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setActiveCategory(isSelected ? null : cat.slug);
+                          goToPage(1);
+                        }}
+                        className={clsx(
+                          "h-8 sm:h-9 shrink-0 rounded-lg px-3 text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap",
+                          isSelected
+                            ? "bg-foreground text-background font-semibold"
+                            : "bg-surface text-foreground hover:bg-surface-hover",
+                        )}
+                      >
+                        {cat.name}
+                      </button>
+                    );
+                  })}
+                </>
+              )}
+            </div>
+
+            {/* Compact Filters Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setFiltersPanelOpen((prev) => !prev)}
+              aria-expanded={filtersPanelOpen}
+              className={clsx(
+                "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors",
+                filtersPanelOpen || advancedFilterCount > 0
+                  ? "bg-foreground text-background"
+                  : "bg-surface text-foreground hover:bg-surface-hover",
+              )}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Filters</span>
+              {advancedFilterCount > 0 && (
+                <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-on-accent tabular-nums leading-none">
+                  {advancedFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Collapsible Advanced Filters Drawer */}
+          <AnimatePresence initial={false}>
+            {filtersPanelOpen && (
+              <m.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden"
+              >
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface/70 p-3">
+                  <FeedFilterBar
+                    mediaType={activeMediaType}
+                    onMediaTypeChange={(type) => {
+                      setActiveMediaType(type);
+                      goToPage(1);
+                    }}
+                    category={activeCategory}
+                    categories={categories}
+                    onCategoryChange={(slug) => {
+                      setActiveCategory(slug);
+                      goToPage(1);
+                    }}
+                    year={activeYear}
+                    onYearChange={(yearVal) => {
+                      setActiveYear(yearVal);
+                      goToPage(1);
+                    }}
+                    selectedTags={activeTags}
+                    tags={tags}
+                    onTagToggle={handleTagToggle}
+                    sort={activeSort}
+                    onSortChange={(newSort) => {
+                      setActiveSort(newSort);
+                      goToPage(1);
+                    }}
+                    onClearAll={clearAll}
+                  />
+
+                  <FeedHeader
+                    viewMode={viewMode}
+                    onToggleViewMode={setViewMode}
+                    isAdmin={isAdmin && !isPlaylistMode}
+                    selectMode={selectMode}
+                    onToggleSelectMode={isPlaylistMode ? undefined : toggleSelectMode}
+                  />
+                </div>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Active Filter Chips */}
+      {!isFiltersDisabled && (
+        <div className="mt-2">
+          <ActiveFilters
+            mediaType={activeMediaType}
+            selectedTags={activeTags}
+            searchQuery={activeSearchQuery}
+            category={activeCategory}
+            year={activeYear}
+            sort={activeSort}
+            onRemoveMediaType={() => {
+              setActiveMediaType(null);
+              goToPage(1);
+            }}
+            onRemoveTag={(slug) => {
+              setActiveTags((prev) => prev.filter((t) => t !== slug));
+              goToPage(1);
+            }}
+            onRemoveSearch={() => {
+              setActiveSearchQuery("");
+              goToPage(1);
+            }}
+            onRemoveCategory={() => {
+              setActiveCategory(null);
+              goToPage(1);
+            }}
+            onRemoveYear={() => {
+              setActiveYear(null);
+              goToPage(1);
+            }}
+            onClearAll={clearAll}
+          />
+        </div>
+      )}
+
+      {/* Main Content Feed */}
+      <div className="mt-3">
+        {(isPlaylistMode ? playlistsError : isError) ? (
+          <div role="alert" className="rounded-2xl bg-surface p-8 text-center">
+            <h2 className="font-display text-lg font-bold">Couldn’t load feed</h2>
+            <p className="mt-1.5 text-sm text-muted">
+              Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => (isPlaylistMode ? refetchPlaylists() : refetch())}
+              className="mt-4 min-h-10 rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90 transition-opacity"
+            >
+              Try again
+            </button>
+          </div>
+        ) : isPlaylistMode ? (
+          loadingPlaylists ? (
+            <div
+              role="status"
+              aria-label="Loading playlists"
+              className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 animate-pulse"
+            >
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="aspect-video rounded-xl bg-surface" />
+              ))}
+            </div>
+          ) : publicPlaylists.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl bg-surface/60 px-4 py-16 text-center">
+              <p className="font-display text-base font-bold text-foreground">
+                No public playlists found
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                Try adjusting your search query or reset filters.
+              </p>
+              <button
+                type="button"
+                onClick={clearAll}
+                className="mt-4 min-h-10 rounded-full bg-foreground px-5 text-xs font-semibold text-background hover:opacity-90 active:scale-95 transition-all"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 animate-fade-in">
+              {publicPlaylists.map((playlist) => (
+                <PlaylistCard key={playlist.id} playlist={playlist} />
+              ))}
+            </div>
+          )
+        ) : (
+          <FeedPostsDisplay
+            posts={posts}
+            loading={loading}
+            viewMode={viewMode}
+            isAdmin={isAdmin}
+            selectMode={selectMode}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
+            onDelete={handleDelete}
+            onEdit={(p) => setEditingPost(p)}
+            deletingId={deletingId}
+            onClearFilters={clearAll}
+          />
+        )}
+      </div>
+
+      {/* Bottom Pagination */}
+      {!isPaginationDisabled && !isPlaylistMode && totalPages > 1 && (
+        <PaginationControls
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          loading={loading}
+          onNext={handleNextPage}
+          onPrev={handlePrevPage}
+          onFirst={handleFirstPage}
+          onLast={handleLastPage}
+          onPage={navigateToPage}
         />
       )}
 
-      <div className="space-y-4">
-        <div className="w-full">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {!isFiltersDisabled && (
-              <FeedFilterBar
-                mediaType={activeMediaType}
-                onMediaTypeChange={(type) => {
-                  setActiveMediaType(type);
-                  goToPage(1);
-                }}
-                category={activeCategory}
-                categories={categories}
-                onCategoryChange={(slug) => {
-                  setActiveCategory(slug);
-                  goToPage(1);
-                }}
-                year={activeYear}
-                onYearChange={(yearVal) => {
-                  setActiveYear(yearVal);
-                  goToPage(1);
-                }}
-                selectedTags={activeTags}
-                tags={tags}
-                onTagToggle={handleTagToggle}
-                sort={activeSort}
-                onSortChange={(newSort) => {
-                  setActiveSort(newSort);
-                  goToPage(1);
-                }}
-                onClearAll={clearAll}
-              />
-            )}
+      {isAdmin && selectMode && (
+        <BulkAdminBar
+          selectedCount={selectedIds.size}
+          onCancel={() => setSelectedIds(new Set())}
+          onDelete={handleBulkDelete}
+          isDeleting={deleting}
+        />
+      )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <FeedHeader
-                viewMode={viewMode}
-                onToggleViewMode={setViewMode}
-                isAdmin={isAdmin && !isPlaylistMode}
-                selectMode={selectMode}
-                onToggleSelectMode={isPlaylistMode ? undefined : toggleSelectMode}
-              />
+      {confirmState && (
+        <ConfirmModal
+          isOpen={confirmState.open}
+          onClose={closeConfirm}
+          onConfirm={confirmState.onConfirm}
+          title={confirmState.title}
+          message={confirmState.message}
+          variant={confirmState.variant}
+          confirmLabel={confirmState.confirmLabel}
+          loading={deleting}
+        />
+      )}
 
-              {!isPaginationDisabled && !isPlaylistMode && totalPages > 1 && (
-                <PaginationControls
-                  page={page}
-                  totalPages={totalPages}
-                  total={total}
-                  loading={loading}
-                  onNext={handleNextPage}
-                  onPrev={handlePrevPage}
-                  onFirst={handleFirstPage}
-                  onLast={handleLastPage}
-                  onPage={navigateToPage}
-                  compact={true}
-                />
-              )}
-            </div>
-          </div>
-
-          {!isFiltersDisabled && tags.length > 0 && !hasFilters && <div className="mt-4 flex min-w-0 items-center gap-3 border-b border-line pb-5">
-            <span className="shrink-0 text-xs text-muted">Topics</span>
-            <TagCloud tags={tags.slice(0, 10)} activeTag={activeTags[0] || null} onTagSelect={(slug) => { setActiveTags(slug ? [slug] : []); goToPage(1); }} />
-          </div>}
-
-          <div className="mt-6">
-            {(isPlaylistMode ? playlistsError : isError) ? <div role="alert" className="rounded-lg border border-line bg-surface p-8 text-center">
-              <h2 className="text-lg">The collection couldn’t load.</h2>
-              <p className="mt-2 text-sm text-muted">Check your connection and try again.</p>
-              <button type="button" onClick={() => isPlaylistMode ? refetchPlaylists() : refetch()} className="mt-4 min-h-11 rounded-md bg-foreground px-5 text-sm text-background">Try again</button>
-            </div> : isPlaylistMode ? (
-              loadingPlaylists ? (
-                <div role="status" aria-label="Loading playlists" className="grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 animate-pulse">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="aspect-video rounded-lg bg-line" />
-                  ))}
-                </div>
-              ) : publicPlaylists.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 px-4 py-16 text-center">
-                  <p className="text-base font-semibold text-foreground">
-                    No public playlists found
-                  </p>
-                  <p className="mt-1 text-sm text-muted">
-                    Try adjusting your search query or clear filters.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className="mt-4 min-h-10 rounded-md bg-foreground px-5 py-2 text-xs font-medium text-background hover:opacity-90 active:scale-95 transition-all"
-                  >
-                    Clear Filters
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 animate-fade-in">
-                  {publicPlaylists.map((playlist) => (
-                    <PlaylistCard key={playlist.id} playlist={playlist} />
-                  ))}
-                </div>
-              )
-            ) : (
-              <FeedPostsDisplay
-                posts={posts}
-                loading={loading}
-                viewMode={viewMode}
-                isAdmin={isAdmin}
-                selectMode={selectMode}
-                selectedIds={selectedIds}
-                onToggleSelect={toggleSelect}
-                onDelete={handleDelete}
-                onEdit={(p) => setEditingPost(p)}
-                deletingId={deletingId}
-                onClearFilters={clearAll}
-              />
-            )}
-          </div>
-
-          {/* Bottom Pagination */}
-          {!isPaginationDisabled && !isPlaylistMode && totalPages > 1 && (
-            <PaginationControls
-              page={page}
-              totalPages={totalPages}
-              total={total}
-              loading={loading}
-              onNext={handleNextPage}
-              onPrev={handlePrevPage}
-              onFirst={handleFirstPage}
-              onLast={handleLastPage}
-              onPage={navigateToPage}
-            />
-          )}
-
-          {isAdmin && selectMode && (
-            <BulkAdminBar
-              selectedCount={selectedIds.size}
-              onCancel={() => setSelectedIds(new Set())}
-              onDelete={handleBulkDelete}
-              isDeleting={deleting}
-            />
-          )}
-
-          {confirmState && (
-            <ConfirmModal
-              isOpen={confirmState.open}
-              onClose={closeConfirm}
-              onConfirm={confirmState.onConfirm}
-              title={confirmState.title}
-              message={confirmState.message}
-              variant={confirmState.variant}
-              confirmLabel={confirmState.confirmLabel}
-              loading={deleting}
-            />
-          )}
-
-          {editingPost && (
-            <EditPostModal
-              isOpen={!!editingPost}
-              onClose={() => setEditingPost(null)}
-              post={editingPost}
-              onSuccess={(updated) => {
-                setPosts((prev) =>
-                  prev.map((p) =>
-                    p.id === updated.id
-                      ? {
-                          ...p,
-                          title: updated.title,
-                          description: updated.description,
-                          category: updated.category,
-                        }
-                      : p
-                  )
-                );
-                addToast("success", "Post updated successfully");
-              }}
-            />
-          )}
-        </div>
-      </div>
+      {editingPost && (
+        <EditPostModal
+          isOpen={!!editingPost}
+          onClose={() => setEditingPost(null)}
+          post={editingPost}
+          onSuccess={(updated) => {
+            setPosts((prev) =>
+              prev.map((p) =>
+                p.id === updated.id
+                  ? {
+                      ...p,
+                      title: updated.title,
+                      description: updated.description,
+                      category: updated.category,
+                    }
+                  : p,
+              ),
+            );
+            addToast("success", "Post updated successfully");
+          }}
+        />
+      )}
     </div>
   );
 }

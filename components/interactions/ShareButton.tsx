@@ -139,12 +139,12 @@ export function ShareButton({
           whileTap={{ scale: 0.94 }}
           onClick={handleShareClick}
           className={clsx(
-            "flex min-h-10 sm:min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs sm:text-sm font-medium text-foreground transition-colors hover:bg-surface-hover",
+            "flex h-9 sm:h-10 items-center gap-2 rounded-full bg-surface px-4 text-xs sm:text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover",
             className,
           )}
           title="Share"
         >
-          <Share2 className="h-4 w-4 text-muted" aria-hidden="true" />
+          <Share2 className="h-4 w-4 text-foreground/80" aria-hidden="true" />
           <span>Share</span>
         </m.button>
       )}

@@ -140,56 +140,58 @@ export function WatchPageClient({
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3.5 pt-0 pb-6 sm:px-6 sm:py-6 lg:px-10 lg:py-8">
-      <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12 xl:gap-x-10">
-        <div className="sticky top-16 z-30 -mx-3.5 bg-black sm:top-[68px] sm:mx-0 sm:bg-transparent lg:static lg:col-span-8 lg:col-start-1 lg:row-start-1">
+    <div className="mx-auto max-w-[1680px] px-3.5 pt-0 pb-6 sm:px-6 sm:py-5 lg:px-7">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-6 lg:grid-cols-12 xl:gap-x-7">
+        <div className="sticky top-14 z-30 -mx-3.5 bg-black sm:top-16 sm:mx-0 sm:bg-transparent lg:static lg:col-span-8 lg:col-start-1 lg:row-start-1">
           {currentVideo && (
-            <VideoPlayer
-              key={post.id}
-              src={currentVideo.streamUrl}
-              title={postData.title}
-              poster={currentVideo.thumbnailUrl || undefined}
-              type={currentVideo.mimeType}
-              width={currentVideo.width}
-              height={currentVideo.height}
-              qualityOptions={qualityOptions}
-              onQualityChange={handleQualityChange}
-              onViewThresholdReached={handleViewThresholdReached}
-              viewThresholdSeconds={5}
-            />
+            <div className="sm:overflow-hidden sm:rounded-xl">
+              <VideoPlayer
+                key={post.id}
+                src={currentVideo.streamUrl}
+                title={postData.title}
+                poster={currentVideo.thumbnailUrl || undefined}
+                type={currentVideo.mimeType}
+                width={currentVideo.width}
+                height={currentVideo.height}
+                qualityOptions={qualityOptions}
+                onQualityChange={handleQualityChange}
+                onViewThresholdReached={handleViewThresholdReached}
+                viewThresholdSeconds={5}
+              />
+            </div>
           )}
         </div>
 
         <div className="lg:col-span-8 lg:col-start-1 lg:row-start-2">
           <div className="mt-2 sm:mt-3 lg:mt-0">
             {/* Title */}
-            <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-foreground break-words leading-snug">
+            <h1 className="font-display text-lg sm:text-xl font-bold text-foreground break-words leading-snug">
               {postData.title}
             </h1>
 
-            {/* Author & Action Bar */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+            {/* Author & Pill Action Bar (YouTube style) */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pb-3">
               <div className="flex items-center gap-3 min-w-0">
                 {postData.author ? (
                   <Link
                     href={`/user/${postData.author.username}`}
                     className="flex items-center gap-3 min-w-0 group/owner"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-accent-soft text-sm font-semibold text-accent">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent">
                       {postData.author.username.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="truncate font-semibold text-foreground group-hover/owner:text-accent text-sm sm:text-base transition-colors">
-                          @{postData.author.username}
+                        <span className="truncate font-bold text-foreground group-hover/owner:text-accent text-sm sm:text-base transition-colors">
+                          {postData.author.username}
                         </span>
                         {postData.channel && (
                           <span
                             className={clsx(
-                              "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
+                              "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
                               postData.channel === "public"
-                                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400"
-                                : "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
+                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                : "bg-amber-500/15 text-amber-600 dark:text-amber-400",
                             )}
                           >
                             {postData.channel}
@@ -209,7 +211,7 @@ export function WatchPageClient({
                 )}
               </div>
 
-              {/* Action Buttons */}
+              {/* Action Buttons — Soft Pill Style */}
               <div className="flex max-w-full items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
                 <div className="shrink-0">
                   <LikeDislike postId={post.id} />
@@ -218,9 +220,9 @@ export function WatchPageClient({
                   type="button"
                   whileTap={{ scale: 0.94 }}
                   onClick={requireAuth(() => setShowSaveModal(true))}
-                  className="flex min-h-10 sm:min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs sm:text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+                  className="flex h-9 sm:h-10 shrink-0 items-center gap-2 rounded-full bg-surface px-4 text-xs sm:text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover"
                 >
-                  <BookmarkPlus className="h-4 w-4 text-muted" aria-hidden="true" />
+                  <BookmarkPlus className="h-4 w-4 text-foreground/80" aria-hidden="true" />
                   Save
                 </m.button>
                 <div className="shrink-0">
@@ -231,17 +233,17 @@ export function WatchPageClient({
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => setShowEditModal(true)}
-                    className="flex min-h-10 sm:min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs sm:text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+                    className="flex h-9 sm:h-10 shrink-0 items-center gap-2 rounded-full bg-surface px-4 text-xs sm:text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover"
                   >
-                    <Pencil className="h-4 w-4 text-muted" aria-hidden="true" />
+                    <Pencil className="h-4 w-4 text-foreground/80" aria-hidden="true" />
                     Edit
                   </m.button>
                 )}
               </div>
             </div>
 
-            {/* Rich Video Description & Metadata Box */}
-            <div className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
+            {/* Soft Borderless Video Description Box (YouTube style) */}
+            <div className="mt-2 rounded-xl bg-surface p-4">
               {/* Metadata Highlights Bar */}
               <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs font-medium text-muted pb-3 border-b border-line">
                 <div className="flex items-center gap-1.5 text-foreground font-semibold">

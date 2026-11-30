@@ -24,6 +24,10 @@ const PUBLIC_ROUTES = [
   "/api/auth/login",
   "/api/auth/session",
   "/api/media/stream*",
+  "/opengraph-image*",
+  "/twitter-image*",
+  "/icon*",
+  "/manifest.webmanifest",
   "/",
   "/trending",
   "/shorts",
@@ -66,7 +70,18 @@ function finalizeResponse(
   }
 
   const { pathname } = request.nextUrl;
-  if (!pathname.startsWith("/api/")) {
+  const isPublicSocialAsset =
+    pathname.startsWith("/opengraph-image") ||
+    pathname.startsWith("/twitter-image") ||
+    pathname.startsWith("/icon") ||
+    pathname === "/manifest.webmanifest";
+
+  if (isPublicSocialAsset) {
+    response.headers.set(
+      "Cache-Control",
+      "public, max-age=3600, stale-while-revalidate=86400",
+    );
+  } else if (!pathname.startsWith("/api/")) {
     response.headers.set(
       "Cache-Control",
       "private, no-cache, no-store, max-age=0, must-revalidate",

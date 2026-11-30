@@ -25,20 +25,27 @@ export async function generateMetadata({ params }: RouteIdPageProps): Promise<Me
   }
 
   const { post, images: galleryImages, tags } = detail;
-  const description = post.description || `View ${post.title} photos on YeahTube`;
+  const rawDescription = post.description?.trim();
+  const fallbackDesc = post.author
+    ? `View "${post.title}" (${galleryImages.length} ${galleryImages.length === 1 ? "photo" : "photos"}) by @${post.author.username} on YeahTube.`
+    : `View "${post.title}" photos on YeahTube.`;
+  const description = (rawDescription || fallbackDesc).slice(0, 200);
   const primaryImage = galleryImages[0]?.imageUrl || galleryImages[0]?.thumbnailUrl;
   const siteUrl = SITE_URL;
-  const canonicalViewUrl = `${siteUrl}/view/${id}`;
+  const canonicalViewUrl = `${siteUrl}/view/${post.id}`;
   const absolutePrimaryImage = primaryImage
     ? primaryImage.startsWith("http")
       ? primaryImage
       : `${siteUrl}${primaryImage.startsWith("/") ? "" : "/"}${primaryImage}`
-    : `${siteUrl}/icon.png`;
+    : `${siteUrl}/opengraph-image`;
 
   return {
     title: post.title,
     description,
     keywords: tags.map((t) => t.name),
+    alternates: {
+      canonical: canonicalViewUrl,
+    },
     openGraph: {
       title: post.title,
       description,
@@ -59,7 +66,7 @@ export async function generateMetadata({ params }: RouteIdPageProps): Promise<Me
       card: "summary_large_image",
       title: post.title,
       description,
-      images: [absolutePrimaryImage],
+      images: [{ url: absolutePrimaryImage, alt: post.title }],
     },
   };
 }

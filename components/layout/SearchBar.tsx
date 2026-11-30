@@ -109,55 +109,57 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
   return (
     <form
       onSubmit={handleSearch}
-      className={
-        isMobile
-          ? "block w-full"
-          : "hidden min-w-0 flex-1 max-w-md ml-auto sm:block"
-      }
+      className={isMobile ? "w-full" : "w-full max-w-[560px]"}
     >
-      <div className="relative">
-        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-          <Search className="h-4 w-4 text-muted" aria-hidden="true" />
-        </div>
-        <input
-          type="search"
-          autoFocus={isMobile}
-          value={searchQuery}
-          onChange={(e) => {
-            handleSearchChange(e.target.value);
-            setShowDropdown(true);
-          }}
-          onFocus={() => {
-            if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current);
-            setShowDropdown(true);
-          }}
-          onBlur={() => {
-            blurTimeoutRef.current = setTimeout(() => setShowDropdown(false), 200);
-          }}
-          onKeyDown={handleKeyDown}
-          role="combobox"
-          aria-label="Search media"
-          aria-expanded={showDropdown && searchResults.length > 0}
-          aria-autocomplete="list"
-          aria-controls={listboxId}
-          aria-activedescendant={
-            selectedIndex >= 0 ? `${listboxId}-item-${selectedIndex}` : undefined
-          }
-          placeholder="Search videos, photos, playlists…"
-          className="min-h-10 sm:min-h-11 w-full rounded-lg border border-line bg-surface py-2 pl-10 pr-10 text-sm text-foreground placeholder:text-muted focus:border-accent transition-colors [&::-webkit-search-cancel-button]:hidden"
-        />
+      <div className="relative flex items-center">
+        <div className="flex w-full items-center overflow-hidden rounded-full border border-line bg-surface/60 focus-within:border-accent/70 focus-within:bg-background transition-colors">
+          <input
+            type="search"
+            autoFocus={isMobile}
+            value={searchQuery}
+            onChange={(e) => {
+              handleSearchChange(e.target.value);
+              setShowDropdown(true);
+            }}
+            onFocus={() => {
+              if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current);
+              setShowDropdown(true);
+            }}
+            onBlur={() => {
+              blurTimeoutRef.current = setTimeout(() => setShowDropdown(false), 200);
+            }}
+            onKeyDown={handleKeyDown}
+            role="combobox"
+            aria-label="Search media"
+            aria-expanded={showDropdown && searchResults.length > 0}
+            aria-autocomplete="list"
+            aria-controls={listboxId}
+            aria-activedescendant={
+              selectedIndex >= 0 ? `${listboxId}-item-${selectedIndex}` : undefined
+            }
+            placeholder="Search"
+            className="h-10 w-full bg-transparent pl-4 pr-2 text-sm text-foreground placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
 
-        {/* Clear Button (X) */}
-        {searchQuery.length > 0 && (
+          {searchQuery.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
+              aria-label="Clear search"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+
           <button
-            type="button"
-            onClick={handleClear}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted hover:text-foreground transition-colors"
-            aria-label="Clear search"
+            type="submit"
+            aria-label="Submit search"
+            className="flex h-10 shrink-0 items-center justify-center border-l border-line bg-surface px-4 text-foreground/85 hover:bg-surface-hover hover:text-foreground transition-colors"
           >
-            <X className="h-4 w-4" />
+            <Search className="h-4 w-4" aria-hidden="true" />
           </button>
-        )}
+        </div>
 
         <AnimatePresence>
           {showDropdown && searchResults.length > 0 && (
@@ -169,7 +171,7 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
               exit={{ opacity: 0, scale: 0.98, y: -4 }}
               transition={{ duration: 0.14 }}
               onMouseDown={(e) => e.preventDefault()}
-              className="absolute top-full mt-2 w-full max-h-[60dvh] overflow-y-auto rounded-xl border border-line bg-surface py-1.5 shadow-2xl z-50"
+              className="absolute left-0 right-0 top-full mt-2 max-h-[60dvh] overflow-y-auto rounded-2xl border border-line bg-background py-2 shadow-2xl z-50"
             >
               {searchResults.map((result, index) => {
                 const isPlaylist = result.type === "playlist";
@@ -192,10 +194,10 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
                     }}
                     onMouseEnter={() => setSelectedIndex(index)}
                     className={clsx(
-                      "flex min-h-11 w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-sm transition-colors",
+                      "flex min-h-10 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm transition-colors",
                       isSelected
-                        ? "bg-accent-soft text-accent font-medium"
-                        : "text-foreground hover:bg-surface-hover",
+                        ? "bg-surface text-foreground font-medium"
+                        : "text-foreground/90 hover:bg-surface",
                     )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -204,12 +206,12 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
                       ) : result.mediaType === "image" ? (
                         <ImageIcon className="h-4 w-4 text-emerald-500 shrink-0" aria-hidden="true" />
                       ) : (
-                        <Film className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
+                        <Film className="h-4 w-4 text-muted shrink-0" aria-hidden="true" />
                       )}
                       <span className="truncate">{result.title}</span>
                     </div>
                     {isPlaylist && (
-                      <span className="shrink-0 rounded-md bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent">
+                      <span className="shrink-0 rounded-full bg-surface px-2.5 py-0.5 text-[10px] font-semibold text-muted">
                         Playlist
                       </span>
                     )}

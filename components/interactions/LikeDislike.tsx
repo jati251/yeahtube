@@ -101,7 +101,7 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
   }
 
   return (
-    <div className="inline-flex min-h-10 sm:min-h-11 items-center rounded-lg border border-line bg-surface overflow-hidden">
+    <div className="inline-flex h-9 sm:h-10 items-center rounded-full bg-surface overflow-hidden">
       <m.button
         type="button"
         whileTap={{ scale: 0.94 }}
@@ -109,14 +109,14 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
         disabled={loading}
         aria-label={`Like (${current.likes})`}
         aria-pressed={current.userAction === "like"}
-        className={`flex min-h-10 sm:min-h-11 items-center gap-1.5 pl-3.5 pr-3 text-xs sm:text-sm font-medium transition-colors disabled:opacity-50 ${
+        className={`flex h-9 sm:h-10 items-center gap-1.5 pl-4 pr-3 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 ${
           current.userAction === "like"
-            ? "bg-accent-soft text-accent"
+            ? "bg-foreground text-background"
             : "text-foreground hover:bg-surface-hover"
         }`}
       >
         <ThumbsUp
-          className={`h-4 w-4 ${current.userAction === "like" ? "fill-current text-accent" : "text-muted"}`}
+          className={`h-4 w-4 ${current.userAction === "like" ? "fill-current" : ""}`}
           aria-hidden="true"
         />
         <span className="tabular-nums">{formatCompactNumber(current.likes)}</span>
@@ -131,14 +131,14 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
         disabled={loading}
         aria-label={`Dislike (${current.dislikes})`}
         aria-pressed={current.userAction === "dislike"}
-        className={`flex min-h-10 sm:min-h-11 items-center gap-1.5 pl-3 pr-3.5 text-xs sm:text-sm font-medium transition-colors disabled:opacity-50 ${
+        className={`flex h-9 sm:h-10 items-center gap-1.5 pl-3 pr-4 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 ${
           current.userAction === "dislike"
-            ? "bg-red-500/10 text-red-600 dark:text-red-400"
+            ? "bg-red-600 text-white"
             : "text-foreground hover:bg-surface-hover"
         }`}
       >
         <ThumbsDown
-          className={`h-4 w-4 ${current.userAction === "dislike" ? "fill-current text-red-600 dark:text-red-400" : "text-muted"}`}
+          className={`h-4 w-4 ${current.userAction === "dislike" ? "fill-current" : ""}`}
           aria-hidden="true"
         />
         <span className="tabular-nums">{formatCompactNumber(current.dislikes)}</span>

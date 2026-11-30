@@ -71,9 +71,9 @@ export const PlaylistCard = React.memo(function PlaylistCard({ playlist }: Playl
         <span className="tabular-nums">{currentLikes}</span>
       </button>
 
-      <Link href={`/playlists/${playlist.id}`} className="block rounded-lg">
+      <Link href={`/playlists/${playlist.id}`} className="block rounded-xl">
         {/* Dynamic Collage Card */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#080d17] ring-1 ring-inset ring-line/60">
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-surface">
           <PlaylistCoverCollage
             thumbnails={playlist.sampleThumbnails || []}
             totalCount={totalItems}

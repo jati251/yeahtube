@@ -9,6 +9,7 @@ import {
   getUserLikedVideos,
 } from "@/lib/queries/users";
 import { UserPageClient } from "./UserPageClient";
+import { SITE_URL } from "@/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +24,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!profile) {
     return {
-      title: "User Not Found - YeahTube",
+      title: "User Not Found",
     };
   }
 
+  const title = `@${profile.username}'s Channel`;
+  const description = `Watch ${profile.uploadCount} ${profile.uploadCount === 1 ? "video" : "videos"} and ${profile.playlistCount} ${profile.playlistCount === 1 ? "playlist" : "playlists"} by @${profile.username} on YeahTube.`;
+  const canonicalUrl = `${SITE_URL}/user/${encodeURIComponent(profile.username)}`;
+  const ogImage = `${SITE_URL}/opengraph-image`;
+
   return {
-    title: `${profile.username}'s Channel - YeahTube`,
-    description: `Watch videos, playlists, and favorites uploaded by ${profile.username} on YeahTube.`,
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: `${title} | YeahTube`,
+      description,
+      url: canonicalUrl,
+      siteName: "YeahTube",
+      type: "profile",
+      images: [
+        {
+          url: ogImage,
+          secureUrl: ogImage,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | YeahTube`,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

@@ -10,22 +10,32 @@ import { SITE_URL } from "@/constants";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shorts — YeahTube",
+  title: "Shorts",
   description: "Watch trending short videos, clips, and highlights on YeahTube.",
   alternates: {
     canonical: `${SITE_URL}/shorts`,
   },
   openGraph: {
-    title: "Shorts — YeahTube",
+    title: "Shorts | YeahTube",
     description: "Watch trending short videos, clips, and highlights on YeahTube.",
     url: `${SITE_URL}/shorts`,
     siteName: "YeahTube",
     type: "website",
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image`,
+        secureUrl: `${SITE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "YeahTube Shorts",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Shorts — YeahTube",
+    title: "Shorts | YeahTube",
     description: "Watch trending short videos, clips, and highlights on YeahTube.",
+    images: [`${SITE_URL}/opengraph-image`],
   },
 };
 

@@ -2,10 +2,36 @@ import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { getTrendingPosts } from "@/lib/queries";
 import { MediaCard } from "@/components/media/MediaCard";
-import { TrendingUp } from "lucide-react";
+import { Flame, TrendingUp } from "lucide-react";
+import { SITE_URL } from "@/constants";
 
 export const metadata: Metadata = {
-  title: "Trending - Yeahtube",
+  title: "Trending",
+  description: "Discover the most popular and most liked videos on YeahTube right now.",
+  alternates: {
+    canonical: `${SITE_URL}/trending`,
+  },
+  openGraph: {
+    title: "Trending on YeahTube",
+    description: "Discover the most popular and most liked videos on YeahTube right now.",
+    url: `${SITE_URL}/trending`,
+    type: "website",
+    siteName: "YeahTube",
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "Trending on YeahTube",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Trending on YeahTube",
+    description: "Discover the most popular and most liked videos on YeahTube right now.",
+    images: [`${SITE_URL}/opengraph-image`],
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -15,35 +41,41 @@ export default async function TrendingPage() {
   const trendingPosts = await getTrendingPosts(20, user);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3.5 py-5 sm:px-6 sm:py-7 lg:px-10">
-      <div className="mb-6 border-b border-line pb-5">
-        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-          Trending<span className="text-accent">.</span>
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-muted">
-          Most liked videos and media right now
-        </p>
+    <div className="mx-auto max-w-[1680px] px-3.5 py-5 sm:px-6 sm:py-6 lg:px-7">
+      <div className="mb-6 flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/15 text-accent">
+          <Flame className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <div>
+          <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+            Trending
+          </h1>
+          <p className="text-xs sm:text-sm text-muted">
+            Most liked videos and media right now
+          </p>
+        </div>
       </div>
 
       {trendingPosts.length > 0 ? (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {trendingPosts.map((post, index) => (
             <div key={post.id} className="relative">
-              <div className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tabular-nums text-muted">
-                <span className={index < 3 ? "text-accent" : "text-muted"}>
-                  #{String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
+              {index < 3 && (
+                <div className="pointer-events-none absolute left-2 top-2 z-30 flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-on-accent shadow-md">
+                  <Flame className="h-3 w-3 fill-current" aria-hidden="true" />
+                  #{index + 1}
+                </div>
+              )}
               <MediaCard post={post} priority={index < 2} />
             </div>
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface/50 px-4 py-16 text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+        <div className="flex flex-col items-center justify-center rounded-2xl bg-surface/60 px-4 py-16 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface text-accent">
             <TrendingUp className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="font-display text-base font-semibold text-foreground">
+          <h2 className="font-display text-base font-bold text-foreground">
             No trending posts yet
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-muted">

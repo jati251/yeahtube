@@ -40,7 +40,11 @@ export async function generateMetadata({ searchParams }: WatchQueryPageProps): P
   }
 
   const { post, videos, tags } = detail;
-  const description = post.description || `Watch ${post.title} on YeahTube`;
+  const rawDescription = post.description?.trim();
+  const fallbackDesc = post.author
+    ? `Watch "${post.title}" by @${post.author.username} on YeahTube${post.views ? ` · ${post.views.toLocaleString()} views` : ""}.`
+    : `Watch "${post.title}" on YeahTube.`;
+  const description = (rawDescription || fallbackDesc).slice(0, 200);
   const primaryThumb = videos[0]?.thumbnailUrl;
   const primaryVideo = videos[0];
 
@@ -52,7 +56,7 @@ export async function generateMetadata({ searchParams }: WatchQueryPageProps): P
     ? primaryThumb.startsWith("http")
       ? primaryThumb
       : `${siteUrl}${primaryThumb.startsWith("/") ? "" : "/"}${primaryThumb}`
-    : `${siteUrl}/icon.png`;
+    : `${siteUrl}/opengraph-image`;
 
   const absoluteVideoStreamUrl = primaryVideo?.streamUrl
     ? primaryVideo.streamUrl.startsWith("http")
@@ -65,6 +69,7 @@ export async function generateMetadata({ searchParams }: WatchQueryPageProps): P
     description,
     keywords: tags.map((t) => t.name),
     alternates: {
+      canonical: canonicalWatchUrl,
       types: {
         "application/json+oembed": `${siteUrl}/api/oembed?url=${encodeURIComponent(canonicalWatchUrl)}&format=json`,
       },
@@ -107,7 +112,7 @@ export async function generateMetadata({ searchParams }: WatchQueryPageProps): P
       card: "summary_large_image",
       title: post.title,
       description,
-      images: [absoluteThumb],
+      images: [{ url: absoluteThumb, alt: post.title }],
     },
   };
 }

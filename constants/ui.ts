@@ -8,13 +8,13 @@ export const MODAL_SIZE_STYLES = {
 
 export const BUTTON_VARIANT_STYLES = {
   primary:
-    "bg-accent text-on-accent hover:opacity-90 focus:ring-accent transition-colors duration-200",
+    "bg-foreground text-background hover:opacity-90 focus:ring-accent transition-opacity duration-150",
   secondary:
-    "bg-surface border border-line text-foreground hover:border-muted focus:ring-accent transition-colors duration-200",
+    "bg-surface text-foreground hover:bg-surface-hover focus:ring-accent transition-colors duration-150",
   ghost:
-    "bg-transparent text-zinc-600 hover:bg-zinc-100 focus:ring-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-all duration-300",
+    "bg-transparent text-muted hover:bg-surface hover:text-foreground focus:ring-accent transition-colors duration-150",
   danger:
-    "bg-red-600 text-white shadow-sm hover:bg-red-700 focus:ring-red-600 dark:bg-red-700 dark:hover:bg-red-600 transition-all duration-300",
+    "bg-red-600 text-white hover:bg-red-700 focus:ring-red-600 transition-colors duration-150",
 } as const;
 
 export const BUTTON_SIZE_STYLES = {

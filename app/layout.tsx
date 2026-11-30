@@ -27,8 +27,8 @@ const siteUrl = SITE_URL;
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#090e18" },
-    { media: "(prefers-color-scheme: light)", color: "#f3f6fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0f0f" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -40,19 +40,23 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "YeahTube — Modern Media & Video Platform",
+    default: "YeahTube — Watch, Share & Collect Videos",
     template: "%s | YeahTube",
   },
   description:
-    "Self-hosted modern media gallery, 4K video streaming, photo collections, and custom playlists.",
+    "Modern social video platform for 4K video streaming, Shorts, photo collections, and curated playlists.",
+  alternates: {
+    canonical: siteUrl,
+  },
   keywords: [
     "YeahTube",
     "video streaming",
+    "social video platform",
+    "shorts",
     "media gallery",
     "photo collections",
     "playlists",
     "4K videos",
-    "self-hosted streaming",
   ],
   authors: [{ name: "YeahTube" }],
   creator: "YeahTube",
@@ -82,15 +86,25 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: "YeahTube",
-    title: "YeahTube — Modern Media & Video Platform",
+    title: "YeahTube — Watch, Share & Collect Videos",
     description:
-      "Self-hosted modern media gallery, 4K video streaming, photo collections, and custom playlists.",
+      "Modern social video platform for 4K video streaming, Shorts, photo collections, and curated playlists.",
+    images: [
+      {
+        url: `${siteUrl}/opengraph-image`,
+        secureUrl: `${siteUrl}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "YeahTube — Watch, Share & Collect Videos",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "YeahTube — Modern Media & Video Platform",
+    title: "YeahTube — Watch, Share & Collect Videos",
     description:
-      "Self-hosted modern media gallery, 4K video streaming, photo collections, and custom playlists.",
+      "Modern social video platform for 4K video streaming, Shorts, photo collections, and curated playlists.",
+    images: [`${siteUrl}/opengraph-image`],
   },
   robots: {
     index: true,
