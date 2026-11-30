@@ -24,6 +24,8 @@ const PUBLIC_ROUTES = [
   "/api/auth/login",
   "/api/auth/session",
   "/api/media/stream*",
+  "/api/og*",
+  "/api/oembed*",
   "/opengraph-image*",
   "/twitter-image*",
   "/icon*",
@@ -71,6 +73,7 @@ function finalizeResponse(
 
   const { pathname } = request.nextUrl;
   const isPublicSocialAsset =
+    pathname.startsWith("/api/og") ||
     pathname.startsWith("/opengraph-image") ||
     pathname.startsWith("/twitter-image") ||
     pathname.startsWith("/icon") ||

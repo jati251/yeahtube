@@ -33,6 +33,35 @@ export async function generateMetadata({ searchParams }: WatchQueryPageProps): P
   }
   const detail = await getPostDetail(targetIdOrSlug, user, channelPref);
 
+  if (detail?.isPrivate) {
+    return {
+      title: "Private Video",
+      description: "Sign in to YeahTube to watch this video.",
+      robots: { index: false, follow: false },
+      openGraph: {
+        title: "Private Video | YeahTube",
+        description: "Sign in to YeahTube to watch this video.",
+        type: "website",
+        siteName: "YeahTube",
+        images: [
+          {
+            url: `${SITE_URL}/opengraph-image`,
+            secureUrl: `${SITE_URL}/opengraph-image`,
+            width: 1200,
+            height: 630,
+            alt: "YeahTube",
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "Private Video | YeahTube",
+        description: "Sign in to YeahTube to watch this video.",
+        images: [`${SITE_URL}/opengraph-image`],
+      },
+    };
+  }
+
   if (!detail || !detail.post) {
     return {
       title: "Video Not Found",
@@ -45,24 +74,13 @@ export async function generateMetadata({ searchParams }: WatchQueryPageProps): P
     ? `Watch "${post.title}" by @${post.author.username} on YeahTube${post.views ? ` · ${post.views.toLocaleString()} views` : ""}.`
     : `Watch "${post.title}" on YeahTube.`;
   const description = (rawDescription || fallbackDesc).slice(0, 200);
-  const primaryThumb = videos[0]?.thumbnailUrl;
-  const primaryVideo = videos[0];
 
   const siteUrl = SITE_URL;
   const canonicalWatchUrl = `${siteUrl}/watch?v=${post.slug || post.id}`;
-  const embedUrl = `${siteUrl}/embed/${post.slug || post.id}`;
-
-  const absoluteThumb = primaryThumb
-    ? primaryThumb.startsWith("http")
-      ? primaryThumb
-      : `${siteUrl}${primaryThumb.startsWith("/") ? "" : "/"}${primaryThumb}`
+  const hasThumbnail = Boolean(videos[0]?.thumbnailUrl);
+  const ogImageUrl = hasThumbnail
+    ? `${siteUrl}/api/og?v=${encodeURIComponent(String(post.slug || post.id))}`
     : `${siteUrl}/opengraph-image`;
-
-  const absoluteVideoStreamUrl = primaryVideo?.streamUrl
-    ? primaryVideo.streamUrl.startsWith("http")
-      ? primaryVideo.streamUrl
-      : `${siteUrl}${primaryVideo.streamUrl.startsWith("/") ? "" : "/"}${primaryVideo.streamUrl}`
-    : undefined;
 
   return {
     title: post.title,
@@ -70,49 +88,29 @@ export async function generateMetadata({ searchParams }: WatchQueryPageProps): P
     keywords: tags.map((t) => t.name),
     alternates: {
       canonical: canonicalWatchUrl,
-      types: {
-        "application/json+oembed": `${siteUrl}/api/oembed?url=${encodeURIComponent(canonicalWatchUrl)}&format=json`,
-      },
     },
     openGraph: {
       title: post.title,
       description,
-      type: "video.other",
+      type: "website",
       url: canonicalWatchUrl,
       siteName: "YeahTube",
       images: [
         {
-          url: absoluteThumb,
-          secureUrl: absoluteThumb,
-          width: primaryVideo?.width || 1280,
-          height: primaryVideo?.height || 720,
+          url: ogImageUrl,
+          secureUrl: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: hasThumbnail ? "image/jpeg" : "image/png",
           alt: post.title,
         },
       ],
-      videos: absoluteVideoStreamUrl
-        ? [
-            {
-              url: absoluteVideoStreamUrl,
-              secureUrl: absoluteVideoStreamUrl,
-              type: primaryVideo?.mimeType || "video/mp4",
-              width: primaryVideo?.width ?? 1280,
-              height: primaryVideo?.height ?? 720,
-            },
-            {
-              url: embedUrl,
-              secureUrl: embedUrl,
-              type: "text/html",
-              width: primaryVideo?.width ?? 1280,
-              height: primaryVideo?.height ?? 720,
-            },
-          ]
-        : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description,
-      images: [{ url: absoluteThumb, alt: post.title }],
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: post.title }],
     },
   };
 }

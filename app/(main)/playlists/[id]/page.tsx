@@ -28,12 +28,10 @@ export async function generateMetadata({
 
   const title = `${playlist.name} — Playlist`;
   const description = `Watch ${posts.length} curated ${posts.length === 1 ? "item" : "items"} in "${playlist.name}" by @${author?.username || "creator"} on YeahTube.`;
-  const firstThumb = posts[0]?.thumbnailUrl;
+  const firstPost = posts.find((p) => Boolean(p.thumbnailUrl));
   const canonicalUrl = `${SITE_URL}/playlists/${playlist.id}`;
-  const absoluteThumb = firstThumb
-    ? firstThumb.startsWith("http")
-      ? firstThumb
-      : `${SITE_URL}${firstThumb.startsWith("/") ? "" : "/"}${firstThumb}`
+  const ogImageUrl = firstPost
+    ? `${SITE_URL}/api/og?v=${encodeURIComponent(String(firstPost.slug || firstPost.id))}`
     : `${SITE_URL}/opengraph-image`;
 
   return {
@@ -47,13 +45,14 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       siteName: "YeahTube",
-      type: "music.playlist",
+      type: "website",
       images: [
         {
-          url: absoluteThumb,
-          secureUrl: absoluteThumb,
+          url: ogImageUrl,
+          secureUrl: ogImageUrl,
           width: 1200,
           height: 630,
+          type: firstPost ? "image/jpeg" : "image/png",
           alt: playlist.name,
         },
       ],
@@ -62,7 +61,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [{ url: absoluteThumb, alt: playlist.name }],
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: playlist.name }],
     },
   };
 }

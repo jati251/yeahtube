@@ -85,10 +85,8 @@ export async function GET(request: NextRequest) {
   const embedUrl = `${siteUrl}/embed/${post.slug || post.id}`;
   const authorUrl = author ? `${siteUrl}/user/${author.username}` : siteUrl;
   const thumbUrl = primaryVideo?.thumbnailUrl
-    ? primaryVideo.thumbnailUrl.startsWith("http")
-      ? primaryVideo.thumbnailUrl
-      : `${siteUrl}${primaryVideo.thumbnailUrl}`
-    : `${siteUrl}/icon.png`;
+    ? `${siteUrl}/api/og?v=${encodeURIComponent(String(post.slug || post.id))}`
+    : `${siteUrl}/opengraph-image`;
 
   const oembedResponse = {
     type: "video",
@@ -99,8 +97,8 @@ export async function GET(request: NextRequest) {
     provider_name: "YeahTube",
     provider_url: siteUrl,
     thumbnail_url: thumbUrl,
-    thumbnail_width: primaryVideo?.width || 1280,
-    thumbnail_height: primaryVideo?.height || 720,
+    thumbnail_width: 1200,
+    thumbnail_height: 630,
     html: `<iframe src="${embedUrl}" width="${renderWidth}" height="${renderHeight}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`,
     width: renderWidth,
     height: renderHeight,

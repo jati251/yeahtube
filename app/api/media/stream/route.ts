@@ -121,6 +121,7 @@ export async function GET(request: NextRequest) {
         ? "private, max-age=3600"
         : "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
+      ...(isPrivateMedia ? {} : { "Access-Control-Allow-Origin": "*" }),
     };
 
     if (s3Response.ETag) headers["ETag"] = s3Response.ETag;

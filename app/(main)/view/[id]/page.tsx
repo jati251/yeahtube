@@ -18,6 +18,27 @@ export async function generateMetadata({ params }: RouteIdPageProps): Promise<Me
   const user = await getCurrentUser();
   const detail = await getPostDetail(postId, user);
 
+  if (detail?.isPrivate) {
+    return {
+      title: "Private Photo Collection",
+      description: "Sign in to YeahTube to view this collection.",
+      robots: { index: false, follow: false },
+      openGraph: {
+        title: "Private Photo Collection | YeahTube",
+        description: "Sign in to YeahTube to view this collection.",
+        type: "website",
+        siteName: "YeahTube",
+        images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "YeahTube" }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "Private Photo Collection | YeahTube",
+        description: "Sign in to YeahTube to view this collection.",
+        images: [`${SITE_URL}/opengraph-image`],
+      },
+    };
+  }
+
   if (!detail || !detail.post) {
     return {
       title: "Post Not Found",
@@ -30,13 +51,11 @@ export async function generateMetadata({ params }: RouteIdPageProps): Promise<Me
     ? `View "${post.title}" (${galleryImages.length} ${galleryImages.length === 1 ? "photo" : "photos"}) by @${post.author.username} on YeahTube.`
     : `View "${post.title}" photos on YeahTube.`;
   const description = (rawDescription || fallbackDesc).slice(0, 200);
-  const primaryImage = galleryImages[0]?.imageUrl || galleryImages[0]?.thumbnailUrl;
   const siteUrl = SITE_URL;
   const canonicalViewUrl = `${siteUrl}/view/${post.id}`;
-  const absolutePrimaryImage = primaryImage
-    ? primaryImage.startsWith("http")
-      ? primaryImage
-      : `${siteUrl}${primaryImage.startsWith("/") ? "" : "/"}${primaryImage}`
+  const hasImage = galleryImages.length > 0;
+  const ogImageUrl = hasImage
+    ? `${siteUrl}/api/og?v=${post.id}`
     : `${siteUrl}/opengraph-image`;
 
   return {
@@ -54,10 +73,11 @@ export async function generateMetadata({ params }: RouteIdPageProps): Promise<Me
       siteName: "YeahTube",
       images: [
         {
-          url: absolutePrimaryImage,
-          secureUrl: absolutePrimaryImage,
-          width: galleryImages[0]?.width || 1200,
-          height: galleryImages[0]?.height || 800,
+          url: ogImageUrl,
+          secureUrl: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: hasImage ? "image/jpeg" : "image/png",
           alt: post.title,
         },
       ],
@@ -66,7 +86,7 @@ export async function generateMetadata({ params }: RouteIdPageProps): Promise<Me
       card: "summary_large_image",
       title: post.title,
       description,
-      images: [{ url: absolutePrimaryImage, alt: post.title }],
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: post.title }],
     },
   };
 }

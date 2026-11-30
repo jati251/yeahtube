@@ -20,7 +20,11 @@ export default function robots(): MetadataRoute.Robots {
           "/trending",
           "/user/*",
           "/api/media/stream*",
+          "/api/og*",
           "/api/oembed*",
+          "/opengraph-image*",
+          "/twitter-image*",
+          "/icon*",
         ],
         disallow: [
           "/admin",
@@ -62,7 +66,11 @@ export default function robots(): MetadataRoute.Robots {
           "/trending",
           "/user/*",
           "/api/media/stream*",
+          "/api/og*",
           "/api/oembed*",
+          "/opengraph-image*",
+          "/twitter-image*",
+          "/icon*",
         ],
         disallow: [
           "/admin",
