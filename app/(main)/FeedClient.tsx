@@ -260,10 +260,10 @@ export function FeedClient({
                       goToPage(1);
                     }}
                     className={clsx(
-                      "h-8 sm:h-9 shrink-0 rounded-lg px-3 text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap",
+                      "h-8 sm:h-9 shrink-0 rounded-xl px-3.5 text-xs sm:text-[13px] font-medium transition-all whitespace-nowrap",
                       isSelected
-                        ? "bg-foreground text-background font-semibold"
-                        : "bg-surface text-foreground hover:bg-surface-hover",
+                        ? "brand-gradient text-white font-semibold shadow-sm shadow-blue-600/25"
+                        : "bg-surface text-foreground/85 hover:bg-surface-hover hover:text-foreground",
                     )}
                   >
                     {item.label}

@@ -21,8 +21,8 @@ import { useAppStore } from "@/stores/appStore";
 interface SidebarProps {
   collapsed: boolean;
   isAdmin?: boolean;
+  isAuthenticated?: boolean;
   categories?: { id: number; name: string; slug: string }[];
-  onOpenUpload?: () => void;
 }
 
 const PRIMARY_ITEMS = [
@@ -40,8 +40,8 @@ const YOU_ITEMS = [
 export function Sidebar({
   collapsed,
   isAdmin = false,
+  isAuthenticated = false,
   categories = [],
-  onOpenUpload,
 }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -78,7 +78,7 @@ export function Sidebar({
       <aside
         data-sidebar="true"
         aria-label="Sidebar navigation"
-        className="fixed left-0 top-14 sm:top-16 bottom-0 z-30 hidden w-[72px] flex-col items-center gap-1 overflow-y-auto bg-background px-1.5 py-3 scrollbar-none lg:flex"
+        className="fixed left-3 top-[74px] bottom-3 z-30 hidden w-[68px] flex-col items-center gap-1.5 overflow-y-auto rounded-2xl glass-dock px-1.5 py-3 shadow-lg scrollbar-none lg:flex"
       >
         {miniItems.map((item) => {
           const Icon = item.icon;
@@ -95,13 +95,13 @@ export function Sidebar({
               }}
               aria-current={active ? "page" : undefined}
               className={clsx(
-                "flex w-full flex-col items-center justify-center gap-1 rounded-xl py-3 px-1 text-[10px] font-medium transition-colors",
+                "flex w-full flex-col items-center justify-center gap-1 rounded-xl py-2.5 px-1 text-[10px] font-medium transition-all",
                 active
-                  ? "bg-surface text-foreground font-semibold"
-                  : "text-muted hover:bg-surface hover:text-foreground",
+                  ? "bg-accent/15 text-accent font-semibold"
+                  : "text-muted hover:bg-surface-hover hover:text-foreground",
               )}
             >
-              <Icon className={clsx("h-5 w-5", active && "text-accent")} aria-hidden="true" />
+              <Icon className="h-5 w-5" aria-hidden="true" />
               <span className="truncate max-w-full">{item.label}</span>
             </Link>
           );
@@ -114,10 +114,10 @@ export function Sidebar({
     <aside
       data-sidebar="true"
       aria-label="Sidebar navigation"
-      className="fixed left-0 top-14 sm:top-16 bottom-0 z-30 hidden w-[224px] flex-col overflow-y-auto bg-background px-3 py-3 scrollbar-none lg:flex"
+      className="fixed left-3 top-[74px] bottom-3 z-30 hidden w-[224px] flex-col overflow-y-auto rounded-2xl glass-dock px-2.5 py-3 shadow-lg scrollbar-none lg:flex"
     >
       {/* Primary Section */}
-      <nav aria-label="Primary" className="space-y-0.5">
+      <nav aria-label="Primary" className="space-y-1">
         {PRIMARY_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = isItemActive(item.href, "isHome" in item ? item.isHome : false);
@@ -133,26 +133,32 @@ export function Sidebar({
               }}
               aria-current={active ? "page" : undefined}
               className={clsx(
-                "flex min-h-10 items-center gap-4 rounded-xl px-3 text-sm transition-colors",
+                "relative flex min-h-10 items-center gap-3.5 rounded-xl px-3 text-sm transition-all",
                 active
-                  ? "bg-surface font-semibold text-foreground"
-                  : "font-medium text-foreground/85 hover:bg-surface",
+                  ? "bg-accent/15 font-semibold text-accent"
+                  : "font-medium text-foreground/85 hover:bg-surface-hover hover:text-foreground",
               )}
             >
-              <Icon className={clsx("h-5 w-5 shrink-0", active ? "text-accent" : "text-foreground/80")} aria-hidden="true" />
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
+                />
+              )}
+              <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="my-3 border-t border-line" />
+      <div className="my-3 border-t border-line/70" />
 
-      {/* You Section */}
-      <div className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
-        You
+      {/* Your Space */}
+      <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
+        Your Space
       </div>
-      <nav aria-label="Your library" className="space-y-0.5">
+      <nav aria-label="Your space" className="space-y-1">
         {YOU_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = isItemActive(item.href, false, "matchPrefix" in item ? item.matchPrefix : false);
@@ -162,36 +168,53 @@ export function Sidebar({
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={clsx(
-                "flex min-h-10 items-center gap-4 rounded-xl px-3 text-sm transition-colors",
+                "relative flex min-h-10 items-center gap-3.5 rounded-xl px-3 text-sm transition-all",
                 active
-                  ? "bg-surface font-semibold text-foreground"
-                  : "font-medium text-foreground/85 hover:bg-surface",
+                  ? "bg-accent/15 font-semibold text-accent"
+                  : "font-medium text-foreground/85 hover:bg-surface-hover hover:text-foreground",
               )}
             >
-              <Icon className={clsx("h-5 w-5 shrink-0", active ? "text-accent" : "text-foreground/80")} aria-hidden="true" />
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
+                />
+              )}
+              <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
 
-        {onOpenUpload && (
-          <button
-            type="button"
-            onClick={onOpenUpload}
-            className="flex min-h-10 w-full items-center gap-4 rounded-xl px-3 text-sm font-medium text-foreground/85 hover:bg-surface transition-colors text-left"
+        {isAuthenticated && (
+          <Link
+            href="/upload"
+            aria-current={pathname.startsWith("/upload") ? "page" : undefined}
+            className={clsx(
+              "relative flex min-h-10 items-center gap-3.5 rounded-xl px-3 text-sm transition-all",
+              pathname.startsWith("/upload")
+                ? "bg-accent/15 font-semibold text-accent"
+                : "font-medium text-foreground/85 hover:bg-surface-hover hover:text-foreground",
+            )}
           >
-            <Upload className="h-5 w-5 shrink-0 text-foreground/80" aria-hidden="true" />
-            <span className="truncate">Upload</span>
-          </button>
+            {pathname.startsWith("/upload") && (
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
+              />
+            )}
+            <Upload className="h-[18px] w-[18px] shrink-0 text-sky-500" aria-hidden="true" />
+            <span className="truncate">Upload Media</span>
+          </Link>
         )}
       </nav>
 
       {/* Explore Categories */}
       {categories.length > 0 && (
         <>
-          <div className="my-3 border-t border-line" />
-          <div className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
-            Explore
+          <div className="my-3 border-t border-line/70" />
+          <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            Channels
           </div>
           <nav aria-label="Categories" className="space-y-0.5">
             {categories.slice(0, 8).map((cat) => {
@@ -202,10 +225,10 @@ export function Sidebar({
                   href={`/?category=${encodeURIComponent(cat.slug)}`}
                   aria-current={active ? "page" : undefined}
                   className={clsx(
-                    "flex min-h-9 items-center gap-4 rounded-xl px-3 text-sm transition-colors",
+                    "flex min-h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
                     active
-                      ? "bg-surface font-semibold text-foreground"
-                      : "font-medium text-foreground/80 hover:bg-surface",
+                      ? "bg-accent/15 font-semibold text-accent"
+                      : "font-medium text-foreground/80 hover:bg-surface-hover hover:text-foreground",
                   )}
                 >
                   <Compass
@@ -222,19 +245,19 @@ export function Sidebar({
 
       {/* Settings & Admin */}
       <div className="mt-auto pt-3">
-        <div className="mb-3 border-t border-line" />
+        <div className="mb-2.5 border-t border-line/70" />
         <nav aria-label="Settings" className="space-y-0.5">
           <Link
             href="/settings"
             aria-current={pathname.startsWith("/settings") ? "page" : undefined}
             className={clsx(
-              "flex min-h-10 items-center gap-4 rounded-xl px-3 text-sm transition-colors",
+              "flex min-h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
               pathname.startsWith("/settings")
-                ? "bg-surface font-semibold text-foreground"
-                : "font-medium text-foreground/80 hover:bg-surface",
+                ? "bg-accent/15 font-semibold text-accent"
+                : "font-medium text-foreground/80 hover:bg-surface-hover hover:text-foreground",
             )}
           >
-            <Settings className="h-5 w-5 shrink-0 text-foreground/80" aria-hidden="true" />
+            <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Settings</span>
           </Link>
 
@@ -243,13 +266,13 @@ export function Sidebar({
               href="/admin"
               aria-current={pathname.startsWith("/admin") ? "page" : undefined}
               className={clsx(
-                "flex min-h-10 items-center gap-4 rounded-xl px-3 text-sm transition-colors",
+                "flex min-h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors",
                 pathname.startsWith("/admin")
-                  ? "bg-surface font-semibold text-foreground"
-                  : "font-medium text-foreground/80 hover:bg-surface",
+                  ? "bg-amber-500/15 font-semibold text-amber-500"
+                  : "font-medium text-foreground/80 hover:bg-surface-hover hover:text-foreground",
               )}
             >
-              <Shield className="h-5 w-5 shrink-0 text-amber-500" aria-hidden="true" />
+              <Shield className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
               <span>Admin</span>
             </Link>
           )}

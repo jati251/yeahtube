@@ -4,11 +4,11 @@ import React, { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FolderPlus, Pencil, Trash2, X, Check } from "lucide-react";
 import { CategoryItem, CategoryManagerProps } from "@/types";
 import { useCreateCategoryMutation, useDeleteCategoryMutation } from "@/services/queries";
 import { api } from "@/lib/api-client";
-import { m, AnimatePresence } from "framer-motion";
 
 export type { CategoryItem, CategoryManagerProps };
 
@@ -17,11 +17,11 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
   const [categories, setCategories] = useState(initialCategories);
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
 
   const createMutation = useCreateCategoryMutation();
   const deleteMutation = useDeleteCategoryMutation();
 
-  // Form states
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [editName, setEditName] = useState("");
@@ -33,7 +33,10 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
 
     setLoading(true);
     try {
-      const data = await createMutation.mutateAsync({ name: newName, description: newDesc });
+      const data = await createMutation.mutateAsync({
+        name: newName.trim(),
+        description: newDesc.trim(),
+      });
       setCategories((prev) => [...prev, data.category]);
       setNewName("");
       setNewDesc("");
@@ -50,10 +53,13 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
 
     setLoading(true);
     try {
-      const data = await api.patch<{ success: boolean; category: CategoryItem }>(`/api/categories/${id}`, {
-        name: editName,
-        description: editDesc,
-      });
+      const data = await api.patch<{ success: boolean; category: CategoryItem }>(
+        `/api/categories/${id}`,
+        {
+          name: editName.trim(),
+          description: editDesc.trim(),
+        },
+      );
 
       setCategories((prev) => prev.map((c) => (c.id === id ? data.category : c)));
       setEditingId(null);
@@ -65,14 +71,14 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
     }
   };
 
-  const handleDeleteCategory = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this category? Posts in this category will become uncategorized.")) return;
-
+  const confirmDeleteCategory = async () => {
+    if (pendingDeleteId === null) return;
     setLoading(true);
     try {
-      await deleteMutation.mutateAsync(id);
-      setCategories((prev) => prev.filter((c) => c.id !== id));
+      await deleteMutation.mutateAsync(pendingDeleteId);
+      setCategories((prev) => prev.filter((c) => c.id !== pendingDeleteId));
       addToast("success", "Category deleted");
+      setPendingDeleteId(null);
     } catch (err) {
       addToast("error", err instanceof Error ? err.message : "Failed to delete category");
     } finally {
@@ -87,133 +93,164 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
   };
 
   return (
-    <div className="space-y-8">
-      <m.form
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: 1, y: 0 }}
+    <div className="space-y-6">
+      {/* Add Category Form */}
+      <form
         onSubmit={handleAddCategory}
-        className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/50"
+        className="rounded-2xl border border-line/80 bg-surface/70 p-4 sm:p-5"
       >
-        <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 className="mb-3.5 font-display text-sm font-bold text-foreground">
           Add New Category
         </h2>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-4">
             <Input
               label="Name"
               name="cat-name"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="e.g. Vacation 2024"
+              placeholder="e.g. Gaming, Music, Vlogs"
               required
             />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="lg:col-span-6">
             <Input
               label="Description (Optional)"
               name="cat-desc"
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
-              placeholder="A brief description..."
+              placeholder="Brief description of this category"
             />
           </div>
-          <Button type="submit" loading={loading} size="sm">
-            <FolderPlus className="mr-1 h-4 w-4" />
-            Add
-          </Button>
+          <div className="sm:col-span-2 lg:col-span-2">
+            <Button
+              type="submit"
+              loading={loading}
+              size="md"
+              className="w-full rounded-xl brand-gradient text-white"
+            >
+              <FolderPlus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Add
+            </Button>
+          </div>
         </div>
-      </m.form>
+      </form>
 
-      <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+      {/* Categories Table */}
+      <div
+        role="region"
+        aria-label="Categories table"
+        tabIndex={0}
+        className="overflow-x-auto rounded-2xl border border-line/80 bg-surface/60"
+      >
+        <table className="w-full min-w-[540px] text-left text-sm">
+          <thead className="border-b border-line bg-surface text-xs uppercase tracking-wider text-muted">
             <tr>
-              <th className="px-4 py-3 font-medium text-zinc-700 dark:text-zinc-300 w-1/3">Name & Slug</th>
-              <th className="px-4 py-3 font-medium text-zinc-700 dark:text-zinc-300 w-1/2">Description</th>
-              <th className="px-4 py-3 font-medium text-zinc-700 dark:text-zinc-300 text-right">Actions</th>
+              <th className="px-4 py-3.5 font-semibold w-1/3">Name &amp; Slug</th>
+              <th className="px-4 py-3.5 font-semibold w-1/2">Description</th>
+              <th className="px-4 py-3.5 font-semibold text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-            <AnimatePresence initial={false}>
-              {categories.map((cat, idx) => (
-                <m.tr
-                  key={cat.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ delay: idx < 10 ? idx * 0.02 : 0 }}
-                  className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors"
-                >
-                  {editingId === cat.id ? (
-                    <>
-                      <td className="px-4 py-3 align-top">
-                        <Input
-                          name="edit-name"
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          className="mb-1"
-                        />
-                      </td>
-                      <td className="px-4 py-3 align-top">
-                        <Input
-                          name="edit-desc"
-                          value={editDesc}
-                          onChange={(e) => setEditDesc(e.target.value)}
-                        />
-                      </td>
-                      <td className="px-4 py-3 text-right align-top">
-                        <div className="flex justify-end gap-2">
-                          <Button size="sm" variant="secondary" onClick={() => setEditingId(null)} disabled={loading}>
-                            <X className="h-4 w-4" />
-                          </Button>
-                          <Button size="sm" onClick={() => handleUpdateCategory(cat.id)} loading={loading}>
-                            <Check className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </>
-                  ) : (
-                    <>
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-zinc-900 dark:text-zinc-50">{cat.name}</div>
-                        <div className="text-xs text-zinc-500 dark:text-zinc-400">/{cat.slug}</div>
-                      </td>
-                      <td className="px-4 py-3 text-zinc-600 dark:text-zinc-300">
-                        {cat.description || <span className="text-zinc-400 italic">No description</span>}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex justify-end gap-2">
-                          <m.button
-                            whileTap={{ scale: 0.88 }}
-                            onClick={() => startEdit(cat)}
-                            className="rounded p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </m.button>
-                          <m.button
-                            whileTap={{ scale: 0.88 }}
-                            onClick={() => handleDeleteCategory(cat.id)}
-                            className="rounded p-1.5 text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-zinc-800 dark:hover:text-red-400 cursor-pointer transition-colors"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </m.button>
-                        </div>
-                      </td>
-                    </>
-                  )}
-                </m.tr>
-              ))}
-            </AnimatePresence>
+          <tbody className="divide-y divide-line/70">
+            {categories.map((cat) => (
+              <tr key={cat.id} className="hover:bg-surface-hover/60 transition-colors">
+                {editingId === cat.id ? (
+                  <>
+                    <td className="px-4 py-3 align-top">
+                      <Input
+                        name="edit-name"
+                        aria-label="Edit category name"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                      />
+                    </td>
+                    <td className="px-4 py-3 align-top">
+                      <Input
+                        name="edit-desc"
+                        aria-label="Edit category description"
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-right align-top">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setEditingId(null)}
+                          disabled={loading}
+                          aria-label="Cancel edit"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => handleUpdateCategory(cat.id)}
+                          loading={loading}
+                          aria-label="Save category"
+                          className="brand-gradient text-white"
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-foreground">{cat.name}</div>
+                      <div className="font-mono text-xs text-muted">/{cat.slug}</div>
+                    </td>
+                    <td className="px-4 py-3 text-foreground/85">
+                      {cat.description || <span className="text-muted italic">No description</span>}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(cat)}
+                          aria-label={`Edit ${cat.name}`}
+                          className="flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteId(cat.id)}
+                          aria-label={`Delete ${cat.name}`}
+                          className="flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-red-500/10 hover:text-red-500 transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
             {categories.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-zinc-500 dark:text-zinc-400">
-                  No categories found. Create one above!
+                <td colSpan={3} className="px-4 py-10 text-center text-sm text-muted">
+                  No categories found. Create one above.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+
+      <ConfirmModal
+        isOpen={pendingDeleteId !== null}
+        onClose={() => setPendingDeleteId(null)}
+        onConfirm={confirmDeleteCategory}
+        title="Delete Category"
+        message="Are you sure you want to delete this category? Posts in this category will become uncategorized."
+        confirmLabel="Delete"
+        variant="danger"
+        loading={loading}
+      />
     </div>
   );
 }

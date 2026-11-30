@@ -125,7 +125,7 @@ export const MediaCard = React.memo(function MediaCard({
 
   const ThumbnailContent = (
     <div
-      className="relative aspect-video w-full overflow-hidden rounded-xl bg-surface cursor-pointer"
+      className="relative aspect-video w-full overflow-hidden rounded-2xl bg-surface ring-1 ring-inset ring-line/50 group-hover:ring-accent/40 transition-all duration-200 cursor-pointer"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onTouchStart={(e) => {
@@ -259,7 +259,7 @@ export const MediaCard = React.memo(function MediaCard({
             onClick={(e) => e.stopPropagation()}
             aria-label={`Visit ${post.author.username}'s channel`}
             className={clsx(
-              "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold shadow-xs transition-transform hover:scale-105",
+              "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-xs transition-transform hover:scale-105",
               avatarClass,
             )}
           >

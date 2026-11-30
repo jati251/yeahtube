@@ -101,7 +101,7 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
   }
 
   return (
-    <div className="inline-flex h-9 sm:h-10 items-center rounded-full bg-surface overflow-hidden">
+    <div className="inline-flex h-9 sm:h-10 items-center rounded-xl bg-surface overflow-hidden">
       <m.button
         type="button"
         whileTap={{ scale: 0.94 }}
@@ -111,7 +111,7 @@ export function LikeDislike({ postId, variant = "horizontal" }: LikeDislikeProps
         aria-pressed={current.userAction === "like"}
         className={`flex h-9 sm:h-10 items-center gap-1.5 pl-4 pr-3 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 ${
           current.userAction === "like"
-            ? "bg-foreground text-background"
+            ? "bg-accent text-on-accent"
             : "text-foreground hover:bg-surface-hover"
         }`}
       >

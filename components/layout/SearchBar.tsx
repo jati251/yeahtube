@@ -109,10 +109,11 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
   return (
     <form
       onSubmit={handleSearch}
-      className={isMobile ? "w-full" : "w-full max-w-[560px]"}
+      className={isMobile ? "w-full" : "w-full max-w-[520px]"}
     >
       <div className="relative flex items-center">
-        <div className="flex w-full items-center overflow-hidden rounded-full border border-line bg-surface/60 focus-within:border-accent/70 focus-within:bg-background transition-colors">
+        <div className="flex w-full items-center overflow-hidden rounded-xl border border-line/80 bg-surface/80 pl-3.5 pr-1.5 focus-within:border-accent focus-within:bg-background focus-within:ring-2 focus-within:ring-accent/20 transition-all">
+          <Search className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           <input
             type="search"
             autoFocus={isMobile}
@@ -137,28 +138,20 @@ export function SearchBar({ isMobile = false }: SearchBarProps) {
             aria-activedescendant={
               selectedIndex >= 0 ? `${listboxId}-item-${selectedIndex}` : undefined
             }
-            placeholder="Search"
-            className="h-10 w-full bg-transparent pl-4 pr-2 text-sm text-foreground placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            placeholder="Search videos, creators, playlists…"
+            className="h-10 w-full bg-transparent px-3 text-sm text-foreground placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
 
           {searchQuery.length > 0 && (
             <button
               type="button"
               onClick={handleClear}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
             </button>
           )}
-
-          <button
-            type="submit"
-            aria-label="Submit search"
-            className="flex h-10 shrink-0 items-center justify-center border-l border-line bg-surface px-4 text-foreground/85 hover:bg-surface-hover hover:text-foreground transition-colors"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
         </div>
 
         <AnimatePresence>

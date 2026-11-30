@@ -9,7 +9,6 @@ import { Shield, ShieldOff, Check, X, UserPlus } from "lucide-react";
 import { UserManagerProps } from "@/types";
 import { formatDate } from "@/utils";
 import { api } from "@/lib/api-client";
-import { m, AnimatePresence } from "framer-motion";
 
 export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
   const router = useRouter();
@@ -24,14 +23,14 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
   const updateUserField = async (
     userId: number,
     field: "isWhitelisted" | "isAdmin",
-    currentValue: boolean
+    currentValue: boolean,
   ) => {
     try {
       const newValue = !currentValue;
       await api.patch(`/api/admin/users/${userId}`, { [field]: newValue });
 
       setUserList((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, [field]: newValue } : u))
+        prev.map((u) => (u.id === userId ? { ...u, [field]: newValue } : u)),
       );
 
       const message =
@@ -54,7 +53,7 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
     }
     setAdding(true);
     try {
-      const data = await api.post<{ user: typeof initialUsers[0] }>("/api/admin/users", {
+      const data = await api.post<{ user: (typeof initialUsers)[0] }>("/api/admin/users", {
         username: newUsername.trim(),
         password: newPassword.trim(),
         isAdmin: newIsAdmin,
@@ -74,136 +73,152 @@ export function UserManager({ initialUsers, currentUserId }: UserManagerProps) {
   };
 
   return (
-    <>
+    <div className="space-y-6">
       {/* Add User Form */}
-      <m.form
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: 1, y: 0 }}
+      <form
         onSubmit={handleAddUser}
-        className="mb-6 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 shadow-sm"
+        className="rounded-2xl border border-line/80 bg-surface/70 p-4 sm:p-5"
       >
-        <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 className="mb-3.5 font-display text-sm font-bold text-foreground">
           Add New User
         </h2>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-          <div className="min-w-0 flex-1">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-4">
             <Input
               label="Username"
               name="new-username"
               value={newUsername}
               onChange={(e) => setNewUsername(e.target.value)}
-              placeholder="Username"
+              placeholder="Enter username"
               required
             />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="lg:col-span-4">
             <Input
               label="Password"
               name="new-password"
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Password"
+              placeholder="Enter password"
               required
             />
           </div>
-          <div className="flex items-center gap-3 sm:pb-1">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2 lg:col-span-4 lg:justify-end">
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
               <input
                 type="checkbox"
                 checked={newIsAdmin}
                 onChange={(e) => setNewIsAdmin(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+                className="h-4 w-4 rounded border-line accent-accent cursor-pointer"
               />
-              Admin
+              Admin role
             </label>
-            <Button type="submit" loading={adding} size="sm">
-              <UserPlus className="mr-1 h-4 w-4" />
+            <Button
+              type="submit"
+              loading={adding}
+              size="md"
+              className="rounded-xl brand-gradient text-white"
+            >
+              <UserPlus className="mr-1.5 h-4 w-4" aria-hidden="true" />
               Add User
             </Button>
           </div>
         </div>
-      </m.form>
+      </form>
 
-      {/* Users Table — horizontally scrollable on mobile */}
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
-        <table className="w-full min-w-[480px] text-left text-sm">
-          <thead className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/80">
+      {/* Users Table */}
+      <div
+        role="region"
+        aria-label="Users table"
+        tabIndex={0}
+        className="overflow-x-auto rounded-2xl border border-line/80 bg-surface/60"
+      >
+        <table className="w-full min-w-[540px] text-left text-sm">
+          <thead className="border-b border-line bg-surface text-xs uppercase tracking-wider text-muted">
             <tr>
-              <th className="px-4 py-3 font-medium text-zinc-600 dark:text-zinc-400">Username</th>
-              <th className="px-4 py-3 font-medium text-zinc-600 dark:text-zinc-400">Whitelisted</th>
-              <th className="px-4 py-3 font-medium text-zinc-600 dark:text-zinc-400">Admin</th>
-              <th className="px-4 py-3 font-medium text-zinc-600 dark:text-zinc-400">Created</th>
+              <th className="px-4 py-3.5 font-semibold">User</th>
+              <th className="px-4 py-3.5 font-semibold">Whitelisted</th>
+              <th className="px-4 py-3.5 font-semibold">Role</th>
+              <th className="px-4 py-3.5 font-semibold">Joined</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-            <AnimatePresence initial={false}>
-              {userList.map((u, idx) => (
-                <m.tr
-                  key={u.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx < 10 ? idx * 0.02 : 0 }}
-                  className="bg-white hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800/60 transition-colors"
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-zinc-900 dark:text-zinc-50">
-                        {u.username}
+          <tbody className="divide-y divide-line/70">
+            {userList.map((u) => (
+              <tr
+                key={u.id}
+                className="hover:bg-surface-hover/60 transition-colors"
+              >
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl brand-gradient text-xs font-bold text-white">
+                      {u.username.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-semibold text-foreground truncate">
+                        @{u.username}
                       </span>
                       {u.id === currentUserId && (
-                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                        <span className="shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent">
                           You
                         </span>
                       )}
                     </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <m.button
-                      whileTap={u.id !== currentUserId ? { scale: 0.9 } : undefined}
-                      onClick={() => updateUserField(u.id, "isWhitelisted", u.isWhitelisted)}
-                      disabled={u.id === currentUserId}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
-                        u.isWhitelisted
-                          ? "bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/40 dark:text-green-300"
-                          : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
-                      }`}
-                      title={u.id === currentUserId ? "Cannot modify your own whitelist status" : undefined}
-                    >
-                      {u.isWhitelisted ? (
-                        <><Check className="h-3 w-3" /> Yes</>
-                      ) : (
-                        <><X className="h-3 w-3" /> No</>
-                      )}
-                    </m.button>
-                  </td>
-                  <td className="px-4 py-3">
-                    <m.button
-                      whileTap={u.id !== currentUserId ? { scale: 0.9 } : undefined}
-                      onClick={() => updateUserField(u.id, "isAdmin", u.isAdmin)}
-                      disabled={u.id === currentUserId}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
-                        u.isAdmin
-                          ? "bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/40 dark:text-purple-300"
-                          : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
-                      }`}
-                    >
-                      {u.isAdmin ? (
-                        <><Shield className="h-3 w-3" /> Yes</>
-                      ) : (
-                        <><ShieldOff className="h-3 w-3" /> No</>
-                      )}
-                    </m.button>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-zinc-500 dark:text-zinc-400">
-                    {formatDate(u.createdAt)}
-                  </td>
-                </m.tr>
-              ))}
-            </AnimatePresence>
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => updateUserField(u.id, "isWhitelisted", u.isWhitelisted)}
+                    disabled={u.id === currentUserId}
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                      u.isWhitelisted
+                        ? "bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25 dark:text-emerald-400"
+                        : "bg-surface-hover text-muted hover:text-foreground"
+                    }`}
+                    title={u.id === currentUserId ? "Cannot modify your own whitelist status" : undefined}
+                  >
+                    {u.isWhitelisted ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" /> Active
+                      </>
+                    ) : (
+                      <>
+                        <X className="h-3.5 w-3.5" aria-hidden="true" /> Blocked
+                      </>
+                    )}
+                  </button>
+                </td>
+                <td className="px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => updateUserField(u.id, "isAdmin", u.isAdmin)}
+                    disabled={u.id === currentUserId}
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                      u.isAdmin
+                        ? "bg-amber-500/15 text-amber-600 hover:bg-amber-500/25 dark:text-amber-400"
+                        : "bg-surface-hover text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {u.isAdmin ? (
+                      <>
+                        <Shield className="h-3.5 w-3.5" aria-hidden="true" /> Admin
+                      </>
+                    ) : (
+                      <>
+                        <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" /> Member
+                      </>
+                    )}
+                  </button>
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
+                  {formatDate(u.createdAt)}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
-    </>
+    </div>
   );
 }
