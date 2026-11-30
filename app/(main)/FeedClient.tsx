@@ -114,32 +114,39 @@ export function FeedClient({
   });
   const publicPlaylists = publicPlaylistsData?.playlists || [];
 
-  // Restore scroll position on back-navigation
+  // Capture saved scroll position ONCE on mount so user scrolling never triggers back-nav restore
+  const initialSavedScrollYRef = useRef<number | null>(null);
   const scrollRestoredRef = useRef(false);
+  const scrollDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
-    const savedY = useAppStore.getState().feedScrollY;
-    if (!scrollRestoredRef.current && savedY > 0 && posts.length > 0 && !loading) {
+    if (initialSavedScrollYRef.current === null) {
+      initialSavedScrollYRef.current = useAppStore.getState().feedScrollY;
+    }
+    if (!scrollRestoredRef.current && posts.length > 0 && !loading) {
       scrollRestoredRef.current = true;
-      const timer = setTimeout(() => {
-        window.scrollTo({ top: savedY, behavior: "instant" });
-      }, 50);
-      return () => clearTimeout(timer);
+      const savedY = initialSavedScrollYRef.current;
+      if (savedY > 0 && window.scrollY < 40) {
+        const timer = setTimeout(() => {
+          window.scrollTo({ top: savedY, behavior: "instant" });
+        }, 50);
+        return () => clearTimeout(timer);
+      }
     }
   }, [posts.length, loading]);
 
   // Track scroll position (debounced)
   useEffect(() => {
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
     const handleScroll = () => {
-      if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
+      if (scrollDebounceRef.current) clearTimeout(scrollDebounceRef.current);
+      scrollDebounceRef.current = setTimeout(() => {
         setFeedScrollY(window.scrollY);
       }, 150);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      if (timeoutId) clearTimeout(timeoutId);
+      if (scrollDebounceRef.current) clearTimeout(scrollDebounceRef.current);
     };
   }, [setFeedScrollY]);
 
@@ -170,37 +177,32 @@ export function FeedClient({
     goToPage(1);
   };
 
-  const handleNextPage = () => {
-    if (page < totalPages) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      goToPage(page + 1);
+  const navigateToPage = (targetPage: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, targetPage));
+    scrollRestoredRef.current = true;
+    if (scrollDebounceRef.current) {
+      clearTimeout(scrollDebounceRef.current);
+      scrollDebounceRef.current = null;
     }
+    setFeedScrollY(0);
+    goToPage(clamped);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleNextPage = () => {
+    if (page < totalPages) navigateToPage(page + 1);
   };
 
   const handlePrevPage = () => {
-    if (page > 1) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      goToPage(page - 1);
-    }
+    if (page > 1) navigateToPage(page - 1);
   };
 
   const handleFirstPage = () => {
-    if (page > 1) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      goToPage(1);
-    }
+    if (page > 1) navigateToPage(1);
   };
 
   const handleLastPage = () => {
-    if (page < totalPages) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      goToPage(totalPages);
-    }
-  };
-
-  const navigateToPage = (targetPage: number) => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    goToPage(targetPage);
+    if (page < totalPages) navigateToPage(totalPages);
   };
 
   const clearAll = () => {
@@ -232,9 +234,9 @@ export function FeedClient({
 
   return (
     <div className="mx-auto max-w-[1680px] px-3.5 pb-6 sm:px-6 lg:px-7">
-      {/* Sticky YouTube-Style Horizontal Pill Chip Bar */}
+      {/* Sticky Horizontal Pill Chip Bar */}
       {!isFiltersDisabled && (
-        <div className="sticky top-14 sm:top-16 z-20 -mx-3.5 bg-background/95 px-3.5 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
+        <div className="sticky top-14 sm:top-16 z-20 -mx-3.5 border-b border-line/60 bg-background px-3.5 py-2.5 sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
           <div className="flex items-center gap-2">
             <div
               role="group"
